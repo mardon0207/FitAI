@@ -1,4 +1,4 @@
-// Language / Theme / Permissions micro-screens.
+﻿// Language / Theme / Permissions micro-screens.
 // Ported from design/screens-c.jsx (ScreenLang / ScreenTheme / ScreenPerms).
 
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,6 @@ import { usePrefs } from '@/stores/prefs';
 import type { Lang, Theme } from '@/stores/prefs';
 
 export function LangScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const lang = usePrefs((s) => s.lang);
   const setLang = usePrefs((s) => s.setLang);
   const navigate = useNavigate();
@@ -21,7 +20,7 @@ export function LangScreen() {
   ];
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <div style={{
         flex: 1, padding: '40px 24px 24px',
         display: 'flex', flexDirection: 'column',
@@ -87,7 +86,6 @@ export function LangScreen() {
 }
 
 export function ThemeScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const theme = usePrefs((s) => s.theme);
   const setTheme = usePrefs((s) => s.setTheme);
   const navigate = useNavigate();
@@ -99,7 +97,7 @@ export function ThemeScreen() {
   ];
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} title="Tema" transparent />
       <div style={{ flex: 1, padding: '0 20px 20px' }}>
         <div style={{ fontSize: 13, color: FIT.textMuted, marginBottom: 16 }}>
@@ -148,7 +146,6 @@ export function ThemeScreen() {
 }
 
 export function PermsScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
 
   const perms: Array<{ icon: IconName; name: string; desc: string; on: boolean }> = [
@@ -158,7 +155,7 @@ export function PermsScreen() {
   ];
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} transparent />
       <div style={{ flex: 1, padding: '0 20px 20px', display: 'flex', flexDirection: 'column' }}>
         <div style={{

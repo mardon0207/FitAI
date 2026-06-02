@@ -1,4 +1,4 @@
-// Water + Weight trackers — persisted to diary store.
+﻿// Water + Weight trackers — persisted to diary store.
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +14,6 @@ const DAILY_TARGET_ML = 2000;
 
 export function WaterScreen() {
   const t = useT();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const addWater = useDiary((s) => s.addWater);
   const ml = useDiary((s) => s.waterMlForDate(todayYmd()));
@@ -23,7 +22,7 @@ export function WaterScreen() {
   const total = 8;
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back onBack={() => navigate(-1)}
         right={
@@ -100,7 +99,7 @@ export function WaterScreen() {
           <div style={{
             position: 'absolute', inset: 0,
             display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center', color: ml > 1000 ? '#fff' : (dark ? '#fff' : FIT.text),
+            alignItems: 'center', justifyContent: 'center', color: ml > 1000 ? '#fff' : (FIT.text),
             textShadow: ml > 1000 ? '0 2px 4px rgba(0,0,0,0.1)' : 'none',
             zIndex: 10
           }}>
@@ -184,7 +183,6 @@ export function WaterScreen() {
 
 export function WeightScreen() {
   const t = useT();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const latestKg = useDiary((s) => s.weightLatest());
   const addWeight = useDiary((s) => s.addWeight);
@@ -192,9 +190,9 @@ export function WeightScreen() {
   const [note, setNote] = useState('');
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <div style={{
-        flex: 1, background: 'rgba(15,23,42,0.4)',
+        flex: 1, background: 'rgba(0,0,0,0.3)',
         display: 'flex', alignItems: 'flex-end',
       }}
       onClick={(e) => { if (e.target === e.currentTarget) navigate(-1); }}>

@@ -3,10 +3,7 @@ import { FIT } from '@/design/tokens';
 import { useProfile } from '@/stores/profile';
 
 const LANGS: Lang[] = ['uz', 'ru', 'en'];
-const THEMES = [
-  { k: 'light', n: '☀️ Light' },
-  { k: 'dark', n: '🌙 Dark' },
-] as const;
+// Light theme only — dark mode removed
 const COLORS = Object.keys(PRIMARY_PALETTES);
 
 /** Pure UI for tweaks panel — removed floating button logic. 
@@ -48,14 +45,7 @@ export function TweaksPanelContent({ onClose }: { onClose: () => void }) {
         ))}
       </Row>
 
-      <Label>Tema (Theme)</Label>
-      <Row>
-        {THEMES.map((th) => (
-          <Pill key={th.k} active={theme === th.k} onClick={() => setTheme(th.k)} color={primaryColor}>
-            {th.n}
-          </Pill>
-        ))}
-      </Row>
+
 
       <Label>Primary Rang (Accent)</Label>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
@@ -84,14 +74,14 @@ export function TweaksPanelContent({ onClose }: { onClose: () => void }) {
         }}
         style={{
           width: '100%', padding: '16px', borderRadius: 16,
-          background: isActuallyAdmin ? `${FIT.cyan}15` : 'rgba(255,255,255,0.05)',
-          border: `1px solid ${isActuallyAdmin ? FIT.cyan : 'rgba(255,255,255,0.1)'}`,
+          background: isActuallyAdmin ? `${FIT.primary}10` : '#F1F5F9',
+          border: `1px solid ${isActuallyAdmin ? FIT.primary : '#E5E7EB'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           cursor: 'pointer', transition: 'all 0.2s'
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: isActuallyAdmin ? FIT.cyan : '#fff' }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: isActuallyAdmin ? FIT.primary : FIT.text }}>
             {isActuallyAdmin ? 'Admin Mode Active' : 'Enable Admin Mode'}
           </div>
           <div style={{ fontSize: 11, color: FIT.textMuted }}>
@@ -100,7 +90,7 @@ export function TweaksPanelContent({ onClose }: { onClose: () => void }) {
         </div>
         <div style={{ 
           width: 48, height: 26, borderRadius: 13, 
-          background: isActuallyAdmin ? FIT.cyan : 'rgba(255,255,255,0.1)', 
+          background: isActuallyAdmin ? FIT.primary : '#E5E7EB', 
           position: 'relative',
           transition: 'all 0.3s'
         }}>

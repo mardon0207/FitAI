@@ -16,13 +16,19 @@ export const FIT = {
   carbs: 'var(--fit-carbs)',
   fat: 'var(--fit-fat)',
 
-  // Neon Palette - Updated to match design image
-  cyan: '#00f2ff',
-  neonPink: '#ff00f2',
-  lime: '#d4ff00',
-  orange: '#ff4d00',
-  purple: '#7c3aed',
-  blue: '#00aaff',
+  // Official Premium Palette
+  emerald: '#059669',
+  cyan: '#059669',       // alias → emerald (backward compat)
+  neonPink: '#3B82F6',   // alias → protein blue (backward compat)
+  lime: '#F59E0B',       // alias → carbs amber (backward compat)
+  orange: '#F97316',
+  purple: '#8B5CF6',
+  blue: '#3B82F6',
+  rose: '#E11D48',
+  sky: '#0EA5E9',
+  green: '#22C55E',
+  violet: '#8B5CF6',
+  amber: '#F59E0B',
 
   bg: 'var(--fit-bg)',
   surface: 'var(--fit-surface)',

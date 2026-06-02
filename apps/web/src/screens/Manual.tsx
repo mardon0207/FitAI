@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Phone, TopBar, Card, Chip, Button, Input } from '@/design/primitives';
@@ -16,7 +16,6 @@ const MEALS: { type: MealType; labelKey: 'breakfast' | 'lunch' | 'dinner' | 'sna
 
 export function ManualScreen() {
   const t = useT();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const addEntry = useDiary((s) => s.addEntry);
   
@@ -53,7 +52,7 @@ export function ManualScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} title="Qo'lda qo'shish" transparent />
 
       <motion.div 
@@ -73,7 +72,7 @@ export function ManualScreen() {
           <Input label="BRAND YOKI TAVSIF" value={brand} onChange={setBrand} placeholder="Masalan: Uyda pishirilgan" />
         </div>
 
-        <Card pad={20} style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}` }}>
+        <Card pad={20} style={{ border: `1px solid ${'#F1F5F9'}` }}>
           <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>
             PORSIYA HAJMI
           </div>
@@ -82,15 +81,15 @@ export function ManualScreen() {
                <input
                  type="number" value={grams} onChange={(e) => setGrams(e.target.value)}
                  style={{
-                   width: '100%', height: 54, borderRadius: 16, border: `1.5px solid ${dark ? '#334155' : '#E2E8F0'}`,
+                   width: '100%', height: 54, borderRadius: 16, border: `1.5px solid ${'#E2E8F0'}`,
                    padding: '0 16px', fontFamily: FIT.mono, fontWeight: 800, fontSize: 18,
-                   background: dark ? 'rgba(255,255,255,0.02)' : '#fff', color: FIT.text, outline: 'none'
+                   background: '#fff', color: FIT.text, outline: 'none'
                  }}
                  placeholder="100"
                />
             </div>
             <div style={{
-              width: 100, height: 54, borderRadius: 16, background: dark ? '#334155' : '#F1F5F9',
+              width: 100, height: 54, borderRadius: 16, background: '#F1F5F9',
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: FIT.textMuted
             }}>
               gramm
@@ -98,7 +97,7 @@ export function ManualScreen() {
           </div>
         </Card>
 
-        <Card pad={20} style={{ border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}` }}>
+        <Card pad={20} style={{ border: `1px solid ${'#F1F5F9'}` }}>
           <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 20 }}>
             OZIQLIK QIYMATI (porsiya uchun)
           </div>
@@ -110,8 +109,8 @@ export function ManualScreen() {
               { l: "Yog'", v: fat, set: setFat, u: 'g', c: FIT.fat },
             ].map((f) => (
               <div key={f.l} style={{ 
-                padding: 16, background: dark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', 
-                borderRadius: 16, border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}`
+                padding: 16, background: '#F8FAFC', 
+                borderRadius: 16, border: `1px solid ${'#F1F5F9'}`
               }}>
                 <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 700, marginBottom: 6 }}>{f.l}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>

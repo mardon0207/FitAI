@@ -1,4 +1,4 @@
-// Micronutrients panel + Deficiency warning.
+﻿// Micronutrients panel + Deficiency warning.
 // Ported from design/screens-c.jsx (ScreenMicro / ScreenDeficiency).
 
 import { useState } from 'react';
@@ -9,7 +9,6 @@ import { FIT } from '@/design/tokens';
 import { usePrefs } from '@/stores/prefs';
 
 export function MicroScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const [tab, setTab] = useState<'vitamins' | 'minerals'>('vitamins');
 
@@ -29,7 +28,7 @@ export function MicroScreen() {
   const filtered = items.filter((i) => i.group === tab);
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back
         onBack={() => navigate(-1)}
@@ -113,11 +112,10 @@ export function MicroScreen() {
 }
 
 export function DeficiencyScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back
         onBack={() => navigate(-1)}

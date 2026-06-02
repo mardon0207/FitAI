@@ -55,7 +55,7 @@ interface DiaryState {
   setSteps: (steps: number, date?: string) => void;
   stepsForDate: (date: string) => number;
 
-  addActivity: (p: Omit<ActivityEntry, 'id' | 'addedAt'>) => void;
+  addActivity: (p: Omit<ActivityEntry, 'id' | 'addedAt'> & { id?: string; addedAt?: number }) => void;
   removeActivity: (id: string) => void;
   activitiesForDate: (date: string) => ActivityEntry[];
   totalBurnedKcal: (date: string) => number;
@@ -205,7 +205,9 @@ export const useDiary = create<DiaryState>()(
         get().pushStepsToSupabase(entry);
         
         // Also update activity for unified view
+        const existingAct = get().activities.find(x => x.type === 'steps' && x.date === d);
         get().addActivity({
+          id: existingAct?.id,
           type: 'steps',
           label: 'Qadamlar',
           date: d,
@@ -217,11 +219,15 @@ export const useDiary = create<DiaryState>()(
       stepsForDate: (date) => get().steps.find((x) => x.date === date)?.steps ?? 0,
 
       addActivity: (p) => {
-        const entry: ActivityEntry = { ...p, id: uid(), addedAt: Date.now() };
+        const entry: ActivityEntry = { id: p.id || uid(), addedAt: p.addedAt || Date.now(), ...p };
         set((s) => {
           // If it's a singleton activity like steps, replace it for that date
           if (p.type === 'steps') {
             return { activities: [...s.activities.filter(x => !(x.type === 'steps' && x.date === p.date)), entry] };
+          }
+          // If replacing existing by id
+          if (p.id && s.activities.some(x => x.id === p.id)) {
+            return { activities: s.activities.map(x => x.id === p.id ? entry : x) };
           }
           return { activities: [...s.activities, entry] };
         });
@@ -286,7 +292,11 @@ export const useDiary = create<DiaryState>()(
         // Pull Steps
         const { data: stepsData } = await supabase.from('steps_logs').select('*').eq('user_id', uid);
         if (stepsData) {
-          const mapped: StepEntry[] = stepsData.map((s: any) => ({ date: s.entry_date, steps: s.steps }));
+          const stepsByDate = new Map<string, number>();
+          for (const s of stepsData) {
+            stepsByDate.set(s.entry_date, Math.max(stepsByDate.get(s.entry_date) || 0, s.steps));
+          }
+          const mapped: StepEntry[] = Array.from(stepsByDate.entries()).map(([date, steps]) => ({ date, steps }));
           set((s) => ({
             steps: [...s.steps.filter(e => !mapped.find(m => m.date === e.date)), ...mapped]
           }));
@@ -390,11 +400,21 @@ export const useDiary = create<DiaryState>()(
       pushStepsToSupabase: async (e) => {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
-        await supabase.from('steps_logs').upsert({
-          user_id: session.user.id,
-          steps: e.steps,
-          entry_date: e.date,
-        });
+        const { data: existing } = await supabase.from('steps_logs')
+          .select('*').eq('user_id', session.user.id).eq('entry_date', e.date).limit(1);
+          
+        if (existing && existing.length > 0) {
+          await supabase.from('steps_logs')
+            .update({ steps: e.steps })
+            .eq('user_id', session.user.id)
+            .eq('entry_date', e.date);
+        } else {
+          await supabase.from('steps_logs').insert({
+            user_id: session.user.id,
+            steps: e.steps,
+            entry_date: e.date,
+          });
+        }
       },
 
       pushActivityToSupabase: async (a: ActivityEntry) => {

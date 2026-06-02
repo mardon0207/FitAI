@@ -1,4 +1,4 @@
-// Achievements + Streaks. Ported from design/screens-c.jsx::ScreenAchieve.
+﻿// Achievements + Streaks. Ported from design/screens-c.jsx::ScreenAchieve.
 
 import { Phone, TopBar, Card } from '@/design/primitives';
 import { Icon } from '@/design/Icon';
@@ -8,7 +8,6 @@ import { useDiary } from '@/stores/diary';
 import { ymd } from '@/data/date';
 
 export function AchieveScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const entries = useDiary(s => s.entries);
   const waterRecords = useDiary(s => s.water);
   
@@ -65,7 +64,7 @@ export function AchieveScreen() {
   ];
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         title="Yutuqlar"
         transparent
@@ -82,11 +81,11 @@ export function AchieveScreen() {
           <div style={{ fontSize: 56 }}>🔥</div>
           <div style={{
             fontSize: 48, fontWeight: 800, fontFamily: FIT.mono,
-            color: '#fff', letterSpacing: -2, marginTop: -6,
+            color: FIT.text, letterSpacing: -2, marginTop: -6,
           }}>
             {currentStreak}
           </div>
-          <div style={{ fontSize: 14, color: '#fff', fontWeight: 600 }}>Kunlik kombо</div>
+          <div style={{ fontSize: 14, color: FIT.text, fontWeight: 600 }}>Kunlik kombо</div>
           <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: 6 }}>
             Eng yaxshi rekord: {maxStreak} kun
           </div>
@@ -105,7 +104,7 @@ export function AchieveScreen() {
                 key={i}
                 style={{
                   aspectRatio: '1', borderRadius: 3,
-                  background: v === 0 ? (dark ? FIT.surfaceAlt : '#F1F5F9') : `rgba(16, 185, 129, ${0.25 + v * 0.75})`,
+                  background: v === 0 ? ('#F1F5F9') : `rgba(16, 185, 129, ${0.25 + v * 0.75})`,
                 }}
               />
             ))}

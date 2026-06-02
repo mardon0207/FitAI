@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Phone, TopBar, Input, Button } from '@/design/primitives';
 import { Icon } from '@/design/Icon';
@@ -9,7 +9,6 @@ import { useProfile } from '@/stores/profile';
 import { supabase } from '@/lib/supabase';
 
 export function LoginScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const setAuth = useAuth((s) => s.setAuth);
   
@@ -37,7 +36,7 @@ export function LoginScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} transparent />
       <div style={{
         flex: 1, padding: '8px 24px 20px',
@@ -124,7 +123,6 @@ export function LoginScreen() {
 }
 
 export function RegisterScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const setAuth = useAuth((s) => s.setAuth);
 
@@ -172,7 +170,7 @@ export function RegisterScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} transparent />
       <div style={{
         flex: 1, padding: '8px 24px 20px',
@@ -240,7 +238,6 @@ export function RegisterScreen() {
 
 
 export function ForgotScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const t = useT();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -263,7 +260,7 @@ export function ForgotScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate(-1)} transparent />
       <div style={{
         flex: 1, padding: '8px 24px 20px',
@@ -308,7 +305,6 @@ export function ForgotScreen() {
 }
 
 export function ResetPasswordScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const t = useT();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
@@ -330,7 +326,7 @@ export function ResetPasswordScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar back onBack={() => navigate('/login')} transparent />
       <div style={{
         flex: 1, padding: '8px 24px 20px',

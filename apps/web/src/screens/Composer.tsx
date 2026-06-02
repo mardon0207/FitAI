@@ -1,4 +1,4 @@
-// Ingredient Composer — FLAGSHIP. Real add/remove/edit, live totals, saves to diary.
+﻿// Ingredient Composer — FLAGSHIP. Real add/remove/edit, live totals, saves to diary.
 
 import { useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -24,7 +24,6 @@ const itemVariants: Variants = {
 export function ComposerScreen() {
   const t = useT();
   const lang = usePrefs((s) => s.lang);
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
 
@@ -104,7 +103,7 @@ export function ComposerScreen() {
   ];
 
   return (
-    <Phone dark={dark} showStatus mesh stagger>
+    <Phone>
       <TopBar
         back onBack={() => navigate(-1)}
         title={t.assemble}
@@ -128,7 +127,7 @@ export function ComposerScreen() {
       />
 
       <div style={{ padding: '0 20px 16px' }}>
-        <div className="glass-premium" style={{
+        <div  style={{
           height: 52, borderRadius: 18, border: 'none',
           display: 'flex', alignItems: 'center', padding: '0 16px', gap: 12
         }}>
@@ -140,7 +139,7 @@ export function ComposerScreen() {
             style={{
               flex: 1, border: 'none', outline: 'none', fontSize: 16,
               fontFamily: FIT.sans, fontWeight: 800, background: 'transparent',
-              color: dark ? '#fff' : FIT.text
+              color: FIT.text
             }}
           />
           <div style={{ 
@@ -152,7 +151,7 @@ export function ComposerScreen() {
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 14, overflow: 'auto', paddingBottom: 4 }}>
           {mealPicker.map((m) => (
-            <Chip key={m.id} active={draft.mealType === m.id} size="md" onClick={() => draft.setMealType(m.id)} dark={dark}>
+            <Chip key={m.id} active={draft.mealType === m.id} size="md" onClick={() => draft.setMealType(m.id)}>
               {m.label}
             </Chip>
           ))}
@@ -169,7 +168,7 @@ export function ComposerScreen() {
               style={{ padding: '60px 20px', textAlign: 'center' }}
             >
               <div style={{ fontSize: 72, marginBottom: 16 }}>🧩</div>
-              <div style={{ fontSize: 18, fontWeight: 800, color: dark ? '#fff' : FIT.text, marginBottom: 12 }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: FIT.text, marginBottom: 12 }}>
                 {t.addIngredients}
               </div>
               <div style={{ fontSize: 14, color: FIT.textMuted, marginBottom: 28, lineHeight: 1.6, fontWeight: 600 }}>
@@ -193,7 +192,7 @@ export function ComposerScreen() {
                   onUpdate={(patch) => draft.updateIngredient(ing.id, patch)}
                   onRemove={() => draft.removeIngredient(ing.id)}
                   t={t}
-                  dark={dark}
+                 
                 />
               </motion.div>
             ))
@@ -233,7 +232,7 @@ export function ComposerScreen() {
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
           background: 'rgba(255,255,255,0.01)', backdropFilter: 'blur(30px)',
-          borderTop: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'}`, 
+          borderTop: `1px solid ${'rgba(0,0,0,0.05)'}`, 
           padding: '20px 20px 32px',
           zIndex: 200
         }}>
@@ -287,14 +286,13 @@ interface IngredientCardProps {
   onRemove: () => void;
   t: I18NStrings;
   lang: Lang;
-  dark: boolean;
 }
 
-function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang, dark }: IngredientCardProps) {
+function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang }: IngredientCardProps) {
   const food = foodIndex.get(ing.slug);
   if (!food) {
     return (
-      <Card variant="glass" pad={16} style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}>
+      <Card  pad={16} style={{ marginBottom: 12, display: 'flex', justifyContent: 'center' }}>
         <div className="shimmer" style={{ width: '100%', height: 40, borderRadius: 10 }} />
       </Card>
     );
@@ -304,13 +302,13 @@ function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang, dark }: I
   const kcal = Math.round(((food.nutrients.kcal ?? 0) * grams) / 100);
 
   return (
-    <Card variant="glass" pad={16} style={{ marginBottom: 12 }}>
+    <Card  pad={16} style={{ marginBottom: 12 }}>
       <div style={{ display: 'flex', gap: 14 }}>
         <FoodThumb emoji={food.emoji} photo={food.photoUrl ?? undefined} tone={food.isRecipe ? 'amber' : 'green'} size={52} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0, paddingRight: 8 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: dark ? '#fff' : FIT.text }}>{food.name}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: FIT.text }}>{food.name}</div>
               <div style={{ fontSize: 12, color: FIT.textMuted, fontWeight: 700, marginTop: 2 }}>
                 {food.category ?? t.other} · ~{Math.round(grams)}g
               </div>
@@ -344,15 +342,15 @@ function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang, dark }: I
               <button
                 type="button"
                 onClick={() => onUpdate({ quantity: Math.max(0.25, round2(ing.quantity - 0.5)) })}
-                style={stepperBtn(dark)}
+                style={stepperBtn()}
               >−</button>
-              <div style={{ width: 48, textAlign: 'center', fontSize: 15, fontWeight: 800, fontFamily: FIT.mono, color: dark ? '#fff' : FIT.text }}>
+              <div style={{ width: 48, textAlign: 'center', fontSize: 15, fontWeight: 800, fontFamily: FIT.mono, color: FIT.text }}>
                 {ing.quantity}
               </div>
               <button
                 type="button"
                 onClick={() => onUpdate({ quantity: round2(ing.quantity + 0.5) })}
-                style={stepperBtn(dark)}
+                style={stepperBtn()}
               >+</button>
             </div>
             <select
@@ -362,7 +360,7 @@ function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang, dark }: I
                 height: 38, padding: '0 12px', borderRadius: 12,
                 background: 'rgba(0,0,0,0.05)', border: 'none',
                 fontSize: 13, fontWeight: 800, fontFamily: FIT.sans, cursor: 'pointer',
-                color: dark ? '#fff' : FIT.text
+                color: FIT.text
               }}
             >
               {ALL_UNITS.map((u) => <option key={u} value={u}>{t[`unit_${u}` as keyof I18NStrings] as string}</option>)}
@@ -419,9 +417,9 @@ function IngredientCard({ ing, foodIndex, onUpdate, onRemove, t, lang, dark }: I
   );
 }
 
-function stepperBtn(dark: boolean): React.CSSProperties {
+function stepperBtn(): React.CSSProperties {
   return {
-    width: 30, height: 30, borderRadius: 10, background: dark ? '#1E293B' : '#fff',
+    width: 30, height: 30, borderRadius: 10, background: '#FFFFFF',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     boxShadow: '0 2px 4px rgba(0,0,0,0.1)', fontSize: 16, fontWeight: 900, color: FIT.primary,
     border: 'none', cursor: 'pointer',

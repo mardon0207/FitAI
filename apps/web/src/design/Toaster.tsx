@@ -29,7 +29,7 @@ export function Toaster() {
 }
 
 function ToastItem({ message, type }: { message: string, type: ToastType }) {
-  const color = type === 'success' ? FIT.cyan : type === 'error' ? FIT.danger : type === 'warning' ? '#f59e0b' : '#fff';
+  const color = type === 'success' ? FIT.primary : type === 'error' ? FIT.danger : type === 'warning' ? '#f59e0b' : FIT.text;
   const icon = type === 'success' ? 'check' : type === 'error' ? 'alert' : type === 'warning' ? 'alert' : 'info';
 
   return (
@@ -38,12 +38,11 @@ function ToastItem({ message, type }: { message: string, type: ToastType }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       style={{
-        background: 'rgba(15, 23, 42, 0.9)',
-        backdropFilter: 'blur(10px)',
-        border: `1px solid ${color}33`,
+        background: '#FFFFFF',
+        border: `1px solid #E5E7EB`,
         padding: '12px 20px',
         borderRadius: 16,
-        boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 10px ${color}22`,
+        boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
         display: 'flex',
         alignItems: 'center',
         gap: 12,
@@ -58,7 +57,7 @@ function ToastItem({ message, type }: { message: string, type: ToastType }) {
       }}>
         <Icon name={icon as any} size={18} color={color} />
       </div>
-      <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#fff', lineHeight: 1.4 }}>
+      <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: FIT.text, lineHeight: 1.4 }}>
         {message}
       </div>
     </motion.div>

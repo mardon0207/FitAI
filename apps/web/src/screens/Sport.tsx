@@ -12,12 +12,12 @@ import { ACTIVITIES, calculateKcal, type ActivityType } from '@/data/activities'
 export function SportScreen() {
   const t = useT();
   const lang = usePrefs((s) => s.lang);
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const addActivity = useDiary((s) => s.addActivity);
   const weight = useProfile((s) => s.weight) || 70;
 
-  const [selected, setSelected] = useState<ActivityType>(ACTIVITIES[0]!);
+  const initialActivity = useMemo(() => ACTIVITIES.find(a => a.id !== 'steps') || ACTIVITIES[0]!, []);
+  const [selected, setSelected] = useState<ActivityType>(initialActivity);
   const [value, setValue] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
@@ -45,7 +45,7 @@ export function SportScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back onBack={() => navigate(-1)}
         title={t.sport || 'Sport'}
@@ -54,7 +54,7 @@ export function SportScreen() {
       
       <div style={{ flex: 1, overflowY: 'auto', padding: '0 20px 20px' }}>
         <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 20, margin: '0 -20px', paddingLeft: 20, paddingRight: 20 }}>
-          {ACTIVITIES.map((act) => (
+          {ACTIVITIES.filter(act => act.id !== 'steps').map((act) => (
             <div
               key={act.id}
               onClick={() => {
@@ -63,9 +63,9 @@ export function SportScreen() {
               }}
               style={{
                 minWidth: 100, padding: '16px 12px', borderRadius: 16,
-                background: selected.id === act.id ? FIT.primary : (dark ? '#1E293B' : '#fff'),
-                color: selected.id === act.id ? '#fff' : (dark ? '#F8FAFC' : FIT.text),
-                border: `1px solid ${selected.id === act.id ? FIT.primary : (dark ? '#334155' : FIT.border)}`,
+                background: selected.id === act.id ? FIT.primary : ('#FFFFFF'),
+                color: selected.id === act.id ? '#fff' : (FIT.text),
+                border: `1px solid ${selected.id === act.id ? FIT.primary : (FIT.border)}`,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
                 cursor: 'pointer', transition: 'all 0.2s',
                 boxShadow: selected.id === act.id ? `0 8px 16px ${FIT.primary}44` : 'none',
@@ -102,7 +102,7 @@ export function SportScreen() {
           </div>
 
           <div style={{ 
-            padding: '16px', background: dark ? '#1E293B' : '#F8FAFC', borderRadius: 12,
+            padding: '16px', background: '#F1F5F9', borderRadius: 12,
             display: 'flex', justifyContent: 'space-between', alignItems: 'center'
           }}>
             <div style={{ fontSize: 14, color: FIT.textMuted, fontWeight: 600 }}>{t.estBurn}:</div>
@@ -136,12 +136,11 @@ function ActivityList({ date }: { date: string }) {
     [allActivities, date]
   );
   const removeActivity = useDiary((s) => s.removeActivity);
-  const dark = usePrefs((s) => s.theme === 'dark');
 
   if (activities.length === 0) {
     return (
       <div style={{ padding: '40px 0', textAlign: 'center', color: FIT.textMuted }}>
-        <Icon name="stats" size={48} color={dark ? '#334155' : FIT.border} />
+        <Icon name="stats" size={48} color={FIT.border} />
         <div style={{ fontSize: 14, fontWeight: 600 }}>{t.noActivities}</div>
       </div>
     );

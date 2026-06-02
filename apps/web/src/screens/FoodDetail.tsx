@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Phone, TopBar, Chip, Button, FoodThumb } from '@/design/primitives';
 import { FIT } from '@/design/tokens';
@@ -13,7 +13,6 @@ export function FoodDetailScreen() {
   const { id } = useParams();
   const [sp] = useSearchParams();
   const t = useT();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const addEntry = useDiary((s) => s.addEntry);
 
@@ -47,7 +46,7 @@ export function FoodDetailScreen() {
 
   if (isLoading) {
     return (
-      <Phone dark={dark}>
+      <Phone>
         <TopBar back onBack={() => navigate(-1)} transparent />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
            <div className="loader" style={{ width: 40, height: 40, border: `4px solid ${FIT.primarySoft}`, borderTopColor: FIT.primary, borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
@@ -98,7 +97,7 @@ export function FoodDetailScreen() {
     n === undefined || isNaN(n) ? '—' : decimals === 0 ? Math.round(n).toString() : n.toFixed(decimals);
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
         <TopBar back onBack={() => navigate(-1)} transparent />
       </div>
@@ -123,9 +122,9 @@ export function FoodDetailScreen() {
         <div style={{ position: 'relative', zIndex: 3, padding: '0 20px' }}>
           {/* Header Card */}
           <div style={{
-            background: dark ? '#1E293B' : '#fff', borderRadius: 28, padding: '24px 20px',
+            background: '#FFFFFF', borderRadius: 28, padding: '24px 20px',
             boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
-            border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}`
+            border: `1px solid ${'#F1F5F9'}`
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <div style={{ flex: 1 }}>
@@ -144,31 +143,31 @@ export function FoodDetailScreen() {
           {/* Controls */}
           <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <div style={{
-              flex: 1.2, background: dark ? '#1E293B' : '#fff', borderRadius: 20, padding: 16,
-              boxShadow: FIT.shadowSm, border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}`
+              flex: 1.2, background: '#FFFFFF', borderRadius: 20, padding: 16,
+              boxShadow: FIT.shadowSm, border: `1px solid ${'#F1F5F9'}`
             }}>
               <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{t.amount}</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <button onClick={() => setQty(q => Math.max(0.1, round2(q - step)))} style={stepperBtn()}>−</button>
-                  <input type="number" value={qty} onChange={(e) => setQty(Number(e.target.value))} style={inputStyle(dark)} />
+                  <input type="number" value={qty} onChange={(e) => setQty(Number(e.target.value))} style={inputStyle()} />
                   <button onClick={() => setQty(q => round2(q + step))} style={stepperBtn()}>+</button>
                 </div>
               </div>
             </div>
             <div style={{
-              flex: 1, background: dark ? '#1E293B' : '#fff', borderRadius: 20, padding: 16,
-              boxShadow: FIT.shadowSm, border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}`
+              flex: 1, background: '#FFFFFF', borderRadius: 20, padding: 16,
+              boxShadow: FIT.shadowSm, border: `1px solid ${'#F1F5F9'}`
             }}>
               <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{t.unit}</div>
-              <select value={unit} onChange={(e) => handleUnitChange(e.target.value as Unit)} style={selectStyle(dark)}>
+              <select value={unit} onChange={(e) => handleUnitChange(e.target.value as Unit)} style={selectStyle()}>
                 {['g', 'ml', 'piece', 'cup', 'tbsp', 'tsp', 'serving'].map(u => <option key={u} value={u as Unit}>{t[`unit_${u as Unit}` as keyof typeof t] as string}</option>)}
               </select>
             </div>
           </div>
 
           {/* Meal Selection - MOVED HERE to avoid overlapping with bottom button */}
-          <div style={{ marginTop: 20, padding: '16px', background: dark ? 'rgba(255,255,255,0.02)' : '#F8FAFC', borderRadius: 20, border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}` }}>
+          <div style={{ marginTop: 20, padding: '16px', background: '#F8FAFC', borderRadius: 20, border: `1px solid ${'#F1F5F9'}` }}>
              <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 12 }}>{t.atWhatTime}</div>
              <div style={{ display: 'flex', gap: 8, overflow: 'auto', paddingBottom: 4 }}>
                 {['breakfast', 'lunch', 'dinner', 'snack'].map(m => (
@@ -200,10 +199,10 @@ export function FoodDetailScreen() {
                  display: 'grid', 
                  gridTemplateColumns: '1fr 1fr 1fr', 
                  gap: 8,
-                 background: dark ? 'rgba(255,255,255,0.02)' : '#F8FAFC',
+                 background: '#F8FAFC',
                  padding: 16,
                  borderRadius: 20,
-                 border: `1px solid ${dark ? 'rgba(255,255,255,0.05)' : '#F1F5F9'}`
+                 border: `1px solid ${'#F1F5F9'}`
                }}>
                   {Object.entries(nutrients)
                     .filter(([k]) => !['kcal', 'protein', 'carbs', 'fat'].includes(k))
@@ -224,7 +223,7 @@ export function FoodDetailScreen() {
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
         padding: '16px 20px 32px',
-        background: dark ? 'linear-gradient(to top, #0F172A, transparent)' : 'linear-gradient(to top, #fff 80%, transparent)',
+        background: 'linear-gradient(to top, #fff 80%, transparent)',
         zIndex: 100,
       }}>
         <Button
@@ -235,7 +234,7 @@ export function FoodDetailScreen() {
             height: 56, borderRadius: 18, fontSize: 16, fontWeight: 900,
             boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
             background: saved ? '#10B981' : FIT.primary,
-            color: '#fff',
+            color: FIT.text,
             opacity: 1, // Ensure no transparency
           }}
         >
@@ -260,7 +259,7 @@ function stepperBtn(): React.CSSProperties {
   };
 }
 
-function inputStyle(dark: boolean): React.CSSProperties {
+function inputStyle(): React.CSSProperties {
   return { 
     width: 60, border: 'none', background: 'transparent',
     fontSize: 22, fontWeight: 900, fontFamily: FIT.mono,
@@ -268,7 +267,7 @@ function inputStyle(dark: boolean): React.CSSProperties {
   };
 }
 
-function selectStyle(dark: boolean): React.CSSProperties {
+function selectStyle(): React.CSSProperties {
   return {
     width: '100%', border: 'none', background: 'transparent',
     fontSize: 16, fontWeight: 700, color: FIT.text, outline: 'none'

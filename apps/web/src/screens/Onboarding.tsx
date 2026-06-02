@@ -1,4 +1,4 @@
-// Splash + 3 onboarding slides. Ported from design/screens-a.jsx.
+﻿// Splash + 3 onboarding slides. Ported from design/screens-a.jsx.
 
 import { useNavigate } from 'react-router-dom';
 import { Phone, TopBar, Button, FoodThumb } from '@/design/primitives';
@@ -7,12 +7,11 @@ import { FIT } from '@/design/tokens';
 import { usePrefs } from '@/stores/prefs';
 
 export function SplashScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
 
   // Auto-navigate on tap (real app would use a timer)
   return (
-    <Phone dark={dark} statusColor="#fff">
+    <Phone>
       <button
         type="button"
         onClick={() => navigate('/onboarding/1')}
@@ -34,7 +33,7 @@ export function SplashScreen() {
           <Icon name="leaf" size={56} color="#fff" strokeWidth={2} />
         </div>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 44, fontWeight: 800, color: '#fff', letterSpacing: -1.5 }}>
+          <div style={{ fontSize: 44, fontWeight: 800, color: FIT.text, letterSpacing: -1.5 }}>
             FitAI
           </div>
           <div style={{
@@ -54,7 +53,6 @@ interface SlideProps {
 }
 
 export function OnboardingScreen({ step }: SlideProps) {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
 
   const setHasOnboarded = usePrefs((s) => s.setHasOnboarded);
@@ -65,7 +63,7 @@ export function OnboardingScreen({ step }: SlideProps) {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         transparent
         right={
@@ -210,7 +208,7 @@ function Slide2Art() {
         width: 160, height: 160, borderRadius: 80,
         background: `linear-gradient(135deg, ${FIT.primary}, ${FIT.primaryDark})`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', color: '#fff', boxShadow: `0 16px 40px ${FIT.primary}44`,
+        flexDirection: 'column', color: FIT.text, boxShadow: `0 16px 40px ${FIT.primary}44`,
       }}>
         <div style={{ fontSize: 32, fontWeight: 800, fontFamily: FIT.mono, letterSpacing: -1 }}>
           446

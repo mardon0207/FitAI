@@ -1,4 +1,4 @@
-// Health-consequence cards — what happens if you don't fix the issue.
+﻿// Health-consequence cards — what happens if you don't fix the issue.
 // Triggered cards (based on today's intake) appear first.
 // Photo slot per card pulls from /consequences/<slug>.png — user uploads.
 
@@ -18,7 +18,6 @@ import {
 export function ConsequencesScreen() {
   const t = useT();
   const lang = usePrefs((s) => s.lang);
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const onTab = useTabNav();
 
@@ -56,7 +55,7 @@ export function ConsequencesScreen() {
   }, [filter, active, activeIds]);
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back
         onBack={() => navigate(-1)}
@@ -110,7 +109,7 @@ export function ConsequencesScreen() {
       <TabBar
         active="home" onTab={onTab}
         labels={{ home: t.home, diary: t.diary, stats: t.stats, profile: t.profile }}
-        dark={dark}
+       
       />
     </Phone>
   );
@@ -171,7 +170,7 @@ function ConsequenceCard({ consequence: c, lang, isActive }: CardProps) {
             {isActive && (
               <div style={{
                 padding: '2px 6px', fontSize: 9, fontWeight: 800,
-                background: severityColor, color: '#fff', borderRadius: 4,
+                background: severityColor, color: FIT.text, borderRadius: 4,
                 textTransform: 'uppercase', letterSpacing: 0.5,
               }}>
                 FAOL

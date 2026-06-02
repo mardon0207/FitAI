@@ -1,4 +1,4 @@
-// Steps input — manual number OR live accelerometer pedometer.
+﻿// Steps input — manual number OR live accelerometer pedometer.
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +13,6 @@ import { pedometer, type PedometerState } from '@/lib/pedometer';
 type Mode = 'manual' | 'live';
 
 export function StepsInputScreen() {
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const setSteps = useDiary((s) => s.setSteps);
   const current = useDiary((s) => s.stepsForDate(todayYmd()));
@@ -58,7 +57,7 @@ export function StepsInputScreen() {
   };
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back onBack={() => { pedometer.stop(); navigate(-1); }}
         title="Qadamlar"

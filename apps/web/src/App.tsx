@@ -1,5 +1,6 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { PRIMARY_PALETTES, usePrefs, useT } from '@/stores/prefs';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useProfile } from '@/stores/profile';
@@ -39,6 +40,7 @@ const ReportScreen = lazy(() => import('@/screens/Report').then(m => ({ default:
 const WaterScreen = lazy(() => import('@/screens/Trackers').then(m => ({ default: m.WaterScreen })));
 const WeightScreen = lazy(() => import('@/screens/Trackers').then(m => ({ default: m.WeightScreen })));
 const SportScreen = lazy(() => import('@/screens/Sport').then(m => ({ default: m.SportScreen })));
+const StepsInputScreen = lazy(() => import('@/screens/StepsInput').then(m => ({ default: m.StepsInputScreen })));
 
 // Auth + onboarding
 const LoginScreen = lazy(() => import('@/screens/Auth').then(m => ({ default: m.LoginScreen })));
@@ -89,7 +91,7 @@ export function App() {
 
   // Sync Supabase session on mount
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }: { data: { session: any } }) => {
+    supabase.auth.getSession().then(({ data: { session } }: { data: { session: Session | null } }) => {
       if (session) {
         setAuth(session.access_token, session.user.id);
         pullProfile().then(() => useProfile.getState().pushToSupabase());
@@ -97,7 +99,7 @@ export function App() {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: string, session: any | null) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
       if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && session) {
         setAuth(session.access_token, session.user.id);
         pullProfile().then(() => useProfile.getState().pushToSupabase());
@@ -178,7 +180,7 @@ export function App() {
               {/* Trackers */}
               <Route path="/water" element={<WaterScreen />} />
               <Route path="/weight" element={<WeightScreen />} />
-              <Route path="/steps-input" element={<Navigate to="/sport" replace />} />
+              <Route path="/steps-input" element={<StepsInputScreen />} />
               <Route path="/sport" element={<SportScreen />} />
 
               {/* Admin */}

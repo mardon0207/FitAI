@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
 import { FIT } from '@/design/tokens';
@@ -108,12 +108,12 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
           </div>
 
           <div style={{ 
-            marginTop: 32, padding: 16, borderRadius: 16, background: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.05)', width: '100%', textAlign: 'left'
+            marginTop: 32, padding: 16, borderRadius: 16, background: '#F1F5F9',
+            border: '1px solid #E5E7EB', width: '100%', textAlign: 'left'
           }}>
             <div style={{ fontSize: 10, textTransform: 'uppercase', color: FIT.cyan, fontWeight: 800, marginBottom: 8, letterSpacing: 1 }}>Debug Session Data</div>
             <div style={{ fontSize: 13, fontFamily: FIT.mono, color: FIT.textMuted, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div>Email: <span style={{ color: '#fff' }}>{email}</span></div>
+              <div>Email: <span style={{ color: FIT.text }}>{email}</span></div>
               <div>Role: <span style={{ color: FIT.danger }}>{role || 'null'}</span></div>
             </div>
           </div>
@@ -179,7 +179,7 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
                     // Map back to AdminFood structure if needed, or just pass as is if compatible
                     setEditingFood(food);
                   }}
-                  style={{ background: 'rgba(255,255,255,0.05)', border: 'none', width: 36, height: 36, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  style={{ background: '#F1F5F9', border: 'none', width: 36, height: 36, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
                   <Icon name="edit" size={18} color={FIT.cyan} />
                 </button>
@@ -267,7 +267,7 @@ function ProductEditor({ food, onClose, onSave }: { food: any, onClose: () => vo
       exit={{ y: '100%' }}
       transition={{ type: 'spring', damping: 25, stiffness: 200 }}
       style={{
-        position: 'absolute', inset: 0, zIndex: 100, background: '#020617',
+        position: 'absolute', inset: 0, zIndex: 100, background: '#FAFBFC',
         display: 'flex', flexDirection: 'column',
       }}
     >

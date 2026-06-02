@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, type Variants } from 'framer-motion';
 import { Phone, TopBar, Chip, FoodThumb, Card } from '@/design/primitives';
@@ -25,7 +25,6 @@ const itemVariants: Variants = {
 export function SearchScreen() {
   const t = useT();
   const lang = usePrefs((s) => s.lang);
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const composerMode = sp.get('mode') === 'composer';
@@ -59,7 +58,7 @@ export function SearchScreen() {
   };
 
   return (
-    <Phone dark={dark} showStatus mesh stagger>
+    <Phone>
       <TopBar
         back
         onBack={() => navigate(-1)}
@@ -69,11 +68,11 @@ export function SearchScreen() {
 
       {/* Search Header Section */}
       <div style={{ padding: '0 20px 16px', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div className="glass-premium" style={{
+        <div  style={{
           height: 60, borderRadius: 22,
           display: 'flex', alignItems: 'center', padding: '0 20px', gap: 14,
           border: query ? `1px solid ${FIT.cyan}` : '1px solid rgba(255,255,255,0.1)',
-          background: 'rgba(255,255,255,0.03)',
+          background: '#F1F5F9',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           boxShadow: query ? `0 0 20px ${FIT.cyan}33` : 'none',
         }}>
@@ -86,7 +85,7 @@ export function SearchScreen() {
             style={{
               flex: 1, border: 'none', outline: 'none',
               fontSize: 16, fontFamily: FIT.sans, background: 'transparent',
-              fontWeight: 700, color: '#fff'
+              fontWeight: 700, color: FIT.text
             }}
           />
           {isFetching && (
@@ -112,7 +111,7 @@ export function SearchScreen() {
         {!composerMode && (
           <div style={{ display: 'flex', gap: 10, marginTop: 18, overflow: 'auto', paddingBottom: 4 }}>
             {MEAL_OPTIONS.map((m) => (
-              <Chip key={m} active={m === meal} size="md" onClick={() => setMeal(m)} dark={dark}>
+              <Chip key={m} active={m === meal} size="md" onClick={() => setMeal(m)}>
                 {t[m]}
               </Chip>
             ))}
@@ -128,7 +127,7 @@ export function SearchScreen() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px',
                 borderRadius: 16, fontSize: 14, fontWeight: 800,
-                background: tab === x.id ? FIT.cyan : 'rgba(255,255,255,0.05)',
+                background: tab === x.id ? FIT.cyan : '#F1F5F9',
                 color: tab === x.id ? '#000' : '#94A3B8',
                 cursor: 'pointer', transition: 'all 0.25s', whiteSpace: 'nowrap',
                 boxShadow: tab === x.id ? `0 0 20px ${FIT.cyan}44` : 'none',
@@ -158,12 +157,12 @@ export function SearchScreen() {
                   key={q}
                   type="button"
                   onClick={() => setQuery(q)}
-                  className="glass-premium"
+                  
                   style={{
                     padding: '12px 22px', borderRadius: 18,
-                    border: '1px solid rgba(255,255,255,0.06)', 
-                    background: 'rgba(255,255,255,0.03)',
-                    fontSize: 14, fontWeight: 800, cursor: 'pointer', color: '#fff',
+                    border: '1px solid #E5E7EB', 
+                    background: '#F1F5F9',
+                    fontSize: 14, fontWeight: 800, cursor: 'pointer', color: FIT.text,
                     transition: 'all 0.2s'
                   }}
                 >
@@ -175,7 +174,7 @@ export function SearchScreen() {
         )}
 
         {isError ? (
-          <ErrorState message={t.loadError} onRetry={refetch} dark={dark} />
+          <ErrorState message={t.loadError} onRetry={refetch} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
              {isLoading ? (
@@ -188,14 +187,14 @@ export function SearchScreen() {
              ) : results.length === 0 && query ? (
                <div style={{ textAlign: 'center', padding: '60px 20px' }}>
                  <div style={{ fontSize: 72, marginBottom: 20 }}>🔍</div>
-                 <div style={{ fontSize: 24, fontWeight: 900, color: '#fff', marginBottom: 12 }}>{t.noResults}</div>
+                 <div style={{ fontSize: 24, fontWeight: 900, color: FIT.text, marginBottom: 12 }}>{t.noResults}</div>
                  <div style={{ fontSize: 16, color: '#64748B', marginBottom: 32, lineHeight: 1.6, fontWeight: 600 }}>
                     {t.noResultsMsg.replace('{query}', query)}
                  </div>
                  <button
                    type="button"
                    onClick={() => navigate('/manual')}
-                   className="neon-glow-cyan"
+                   
                    style={{
                      padding: '18px 36px', borderRadius: 20,
                      background: FIT.cyan, color: '#000',
@@ -217,14 +216,14 @@ export function SearchScreen() {
                    whileTap={{ scale: 0.98 }}
                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
                  >
-                   <Card variant="glass" pad={16} style={{ 
+                   <Card  pad={16} style={{ 
                      display: 'flex', gap: 18, alignItems: 'center', 
                      background: 'rgba(255,255,255,0.02)',
-                     border: '1px solid rgba(255,255,255,0.05)'
+                     border: '1px solid #E5E7EB'
                    }}>
                      <FoodThumb emoji={r.emoji} photo={r.photoUrl ?? undefined} tone={r.isRecipe ? 'amber' : 'green'} size={56} />
                      <div style={{ flex: 1, minWidth: 0 }}>
-                       <div style={{ fontSize: 18, fontWeight: 900, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: -0.5 }}>
+                       <div style={{ fontSize: 18, fontWeight: 900, color: FIT.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', letterSpacing: -0.5 }}>
                          {r.name}
                        </div>
                        <div style={{ fontSize: 12, color: '#64748B', fontWeight: 800, marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -268,23 +267,23 @@ export function SearchScreen() {
               {[
                 { i: '🧩', n: t.compose, route: '/composer', c: FIT.cyan },
                 { i: '✏️', n: t.manual, route: '/manual', c: FIT.lime },
-                { i: '📷', n: t.barcode, route: '/barcode', c: FIT.neonPink },
+                { i: '▥', n: t.barcode, route: '/barcode', c: FIT.neonPink },
               ].map((o) => (
                 <button
                   key={o.route}
                   onClick={() => navigate(o.route)}
-                  className="glass-premium"
+                  
                   style={{
                     display: 'flex', gap: 14, padding: '20px 18px', 
                     borderRadius: 24, alignItems: 'center',
-                    border: '1px solid rgba(255,255,255,0.06)', 
+                    border: '1px solid #E5E7EB', 
                     background: 'rgba(255,255,255,0.02)',
                     cursor: 'pointer', textAlign: 'left',
                     transition: 'all 0.2s'
                   }}
                 >
                   <span style={{ fontSize: 28 }}>{o.i}</span>
-                  <span style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>{o.n}</span>
+                  <span style={{ fontSize: 15, fontWeight: 800, color: FIT.text }}>{o.n}</span>
                 </button>
               ))}
             </div>

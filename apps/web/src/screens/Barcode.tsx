@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { Phone, Button, FoodThumb } from '@/design/primitives';
@@ -12,7 +12,6 @@ export function BarcodeScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const t = useT();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const videoRef = useRef<HTMLVideoElement>(null);
   
   const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
@@ -163,7 +162,7 @@ export function BarcodeScreen() {
           >
             <Icon name="close" size={20} color="#fff" strokeWidth={2.5} />
           </button>
-          <div style={{ color: '#fff', fontSize: 14, fontWeight: 600 }}>Shtrix-kod</div>
+          <div style={{ color: FIT.text, fontSize: 14, fontWeight: 600 }}>Shtrix-kod</div>
           <button
             type="button"
             aria-label="Flash"
@@ -182,7 +181,7 @@ export function BarcodeScreen() {
           <div style={{
             position: 'absolute', top: '50%', left: 20, right: 20,
             transform: 'translateY(-50%)', background: 'rgba(255,0,0,0.8)',
-            color: '#fff', padding: 20, borderRadius: 16, textAlign: 'center', backdropFilter: 'blur(10px)'
+            color: FIT.text, padding: 20, borderRadius: 16, textAlign: 'center', backdropFilter: 'blur(10px)'
           }}>
             <Icon name="alert" size={32} color="#fff" />
             <div style={{ marginTop: 10, fontWeight: 600, fontSize: 16 }}>Kameraga ulanib bo'lmadi</div>
@@ -214,7 +213,7 @@ export function BarcodeScreen() {
 
             <div style={{
               position: 'absolute', bottom: 180, left: 0, right: 0,
-              textAlign: 'center', color: '#fff', fontSize: 13,
+              textAlign: 'center', color: FIT.text, fontSize: 13,
             }}>
               <div style={{ fontWeight: 600 }}>Shtrix-kodni ramka ichiga joylashtiring</div>
               <div style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>OpenFoodFacts bazasidan</div>
@@ -226,8 +225,8 @@ export function BarcodeScreen() {
         {scannedBarcode && (
           <div style={{
             position: 'absolute', bottom: 0, left: 0, right: 0,
-            background: dark ? FIT.surface : '#fff', 
-            color: dark ? '#fff' : FIT.text,
+            background: '#fff', 
+            color: FIT.text,
             borderTopLeftRadius: 24, borderTopRightRadius: 24,
             padding: '16px 20px 30px',
             boxShadow: '0 -10px 40px rgba(0,0,0,0.5)',

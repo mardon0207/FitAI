@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Phone, TopBar, Card, Button, FoodThumb } from '@/design/primitives';
 import { Icon } from '@/design/Icon';
@@ -11,7 +11,6 @@ import { ymd as formatDate } from '@/data/date';
 export function ReportScreen() {
   const t = useT();
   const lang = usePrefs((s) => s.lang);
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   
   const entries = useDiary(s => s.entries);
@@ -96,19 +95,19 @@ export function ReportScreen() {
   }, [stats, targetKcal, t]);
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       <TopBar
         back onBack={() => navigate(-1)}
         title={t.weeklyReport}
         transparent
-        right={<Icon name="settings" size={20} color={dark ? '#fff' : FIT.text} />}
+        right={<Icon name="settings" size={20} color={FIT.text} />}
       />
       <div style={{ flex: 1, overflow: 'auto', padding: '0 20px 20px' }}>
         <Card
           pad={20}
           style={{
             background: `linear-gradient(135deg, ${FIT.primary}, ${FIT.primaryDark})`,
-            border: 'none', color: '#fff',
+            border: 'none', color: FIT.text,
           }}
         >
           <div style={{

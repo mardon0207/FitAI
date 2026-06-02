@@ -1,4 +1,4 @@
-// 6-step onboarding quiz. Ported from design/screens-a.jsx (ScreenQuiz1..6).
+﻿// 6-step onboarding quiz. Ported from design/screens-a.jsx (ScreenQuiz1..6).
 
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -47,7 +47,6 @@ function QuizHeader({ step, title, onBack }: QuizHeaderProps) {
 
 export function QuizScreen() {
   const { step = '1' } = useParams();
-  const dark = usePrefs((s) => s.theme === 'dark');
   const navigate = useNavigate();
   const stepNum = Math.max(1, Math.min(6, Number(step)));
 
@@ -64,7 +63,7 @@ export function QuizScreen() {
   const back = () => (stepNum === 1 ? navigate('/register') : navigate(`/quiz/${stepNum - 1}`));
 
   return (
-    <Phone dark={dark}>
+    <Phone>
       {stepNum === 1 && <Step1 onBack={back} onNext={next} />}
       {stepNum === 2 && <Step2 onBack={back} onNext={next} />}
       {stepNum === 3 && <Step3 onBack={back} onNext={next} />}
