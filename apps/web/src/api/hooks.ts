@@ -2,11 +2,116 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type {
-  FoodDetail, FoodSummary,
+  FoodDetail, FoodSummary, Unit,
 } from '@fit/shared-types';
 
 // ─── Foods ───────────────────────────────────────────────
 const STORAGE_URL = import.meta.env.VITE_SUPABASE_STORAGE_URL || 'https://vuxpysphjpqpnutpfbux.supabase.co/storage/v1/object/public/foods';
+
+interface Per100g {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  type?: string;
+  micros?: Record<string, number>;
+}
+
+interface UqProductRow {
+  slug: string;
+  name_uz: string;
+  emoji?: string | null;
+  category?: string | null;
+  default_unit?: Unit | null;
+  grams_per_unit?: number | null;
+  per_100g: Per100g;
+}
+
+interface RecipeRow {
+  slug: string;
+  name_uz: string;
+  emoji?: string | null;
+  category?: string | null;
+  default_unit?: Unit | null;
+  grams_per_unit?: number | null;
+  serving_grams?: number | null;
+  kcal_per_100g: number;
+  protein_per_100g: number;
+  carbs_per_100g: number;
+  fat_per_100g: number;
+}
+
+type FoodSearchResult = FoodSummary & { rawData: UqProductRow };
+
+function mapProductSummary(food: UqProductRow): FoodSearchResult {
+  return {
+    id: food.slug,
+    name: food.name_uz,
+    emoji: food.emoji,
+    category: food.category,
+    source: 'uz',
+    kcalPer100g: food.per_100g.kcal,
+    proteinG: food.per_100g.protein,
+    carbsG: food.per_100g.carbs,
+    fatG: food.per_100g.fat,
+    defaultUnit: food.default_unit || 'g',
+    defaultQty: 100,
+    isRecipe: food.per_100g.type === 'recipe',
+    photoUrl: `${STORAGE_URL}/${food.slug}.jpeg`,
+    rawData: food,
+  };
+}
+
+function mapProductDetail(food: UqProductRow): FoodDetail {
+  return {
+    id: food.slug,
+    name: food.name_uz,
+    emoji: food.emoji,
+    category: food.category,
+    source: 'uz',
+    defaultUnit: food.default_unit || 'g',
+    defaultQty: 100,
+    kcalPer100g: food.per_100g.kcal,
+    proteinG: food.per_100g.protein,
+    carbsG: food.per_100g.carbs,
+    fatG: food.per_100g.fat,
+    gramsPerUnit: food.grams_per_unit,
+    isRecipe: false,
+    nutrients: {
+      kcal: food.per_100g.kcal,
+      protein: food.per_100g.protein,
+      carbs: food.per_100g.carbs,
+      fat: food.per_100g.fat,
+      ...(food.per_100g.micros || {}),
+    },
+    photoUrl: `${STORAGE_URL}/${food.slug}.jpeg`,
+  };
+}
+
+function mapRecipeDetail(recipe: RecipeRow): FoodDetail {
+  return {
+    id: recipe.slug,
+    name: recipe.name_uz,
+    emoji: recipe.emoji,
+    category: recipe.category,
+    source: 'uz',
+    defaultUnit: recipe.default_unit || 'serving',
+    defaultQty: 1,
+    kcalPer100g: recipe.kcal_per_100g,
+    proteinG: recipe.protein_per_100g,
+    carbsG: recipe.carbs_per_100g,
+    fatG: recipe.fat_per_100g,
+    gramsPerUnit: recipe.grams_per_unit || recipe.serving_grams,
+    isRecipe: true,
+    nutrients: {
+      kcal: recipe.kcal_per_100g,
+      protein: recipe.protein_per_100g,
+      carbs: recipe.carbs_per_100g,
+      fat: recipe.fat_per_100g,
+    },
+    photoUrl: `${STORAGE_URL}/${recipe.slug}.jpeg`,
+  };
+}
 
 export function useSearchFoods(q: string, lang: string, enabled = true) {
   return useQuery({
@@ -21,22 +126,7 @@ export function useSearchFoods(q: string, lang: string, enabled = true) {
 
       if (error) throw error;
       
-      return (data as any[]).map(food => ({
-        id: food.slug,
-        name: food.name_uz,
-        emoji: food.emoji,
-        category: food.category,
-        source: 'uz',
-        kcalPer100g: food.per_100g.kcal,
-        proteinG: food.per_100g.protein,
-        carbsG: food.per_100g.carbs,
-        fatG: food.per_100g.fat,
-        defaultUnit: food.default_unit || 'g',
-        defaultQty: 100,
-        isRecipe: food.per_100g.type === 'recipe',
-        photoUrl: `${STORAGE_URL}/${food.slug}.jpeg`,
-        rawData: food,
-      })) as (FoodSummary & { rawData: any })[];
+      return ((data ?? []) as UqProductRow[]).map(mapProductSummary);
     },
     enabled: enabled && q.length > 0,
     staleTime: 60_000,
@@ -53,31 +143,11 @@ export function useFood(id: string | undefined) {
         .select('*')
         .eq('slug', id)
         .maybeSingle();
+
+      if (foodError) throw foodError;
       
       if (food) {
-          return {
-            id: food.slug as any,
-            name: food.name_uz,
-            emoji: food.emoji,
-            category: food.category,
-            source: 'uz',
-            defaultUnit: food.default_unit || 'g',
-            defaultQty: 100,
-            kcalPer100g: food.per_100g.kcal,
-            proteinG: food.per_100g.protein,
-            carbsG: food.per_100g.carbs,
-            fatG: food.per_100g.fat,
-            gramsPerUnit: food.grams_per_unit,
-            isRecipe: false,
-            nutrients: {
-              kcal: food.per_100g.kcal,
-              protein: food.per_100g.protein,
-              carbs: food.per_100g.carbs,
-              fat: food.per_100g.fat,
-              ...(food.per_100g.micros || {}),
-            },
-            photoUrl: `${STORAGE_URL}/${food.slug}.jpeg`,
-          } as FoodDetail;
+        return mapProductDetail(food as UqProductRow);
       }
 
       // If not found, try recipes
@@ -87,29 +157,10 @@ export function useFood(id: string | undefined) {
         .eq('slug', id)
         .maybeSingle();
 
+      if (recipeError) throw recipeError;
+
       if (recipe) {
-        return {
-          id: recipe.slug as any,
-          name: recipe.name_uz,
-          emoji: recipe.emoji,
-          category: recipe.category,
-          source: 'uz',
-          defaultUnit: recipe.default_unit || 'serving',
-          defaultQty: 1,
-          kcalPer100g: recipe.kcal_per_100g,
-          proteinG: recipe.protein_per_100g,
-          carbsG: recipe.carbs_per_100g,
-          fatG: recipe.fat_per_100g,
-          gramsPerUnit: recipe.grams_per_unit || recipe.serving_grams,
-          isRecipe: true,
-          nutrients: {
-            kcal: recipe.kcal_per_100g,
-            protein: recipe.protein_per_100g,
-            carbs: recipe.carbs_per_100g,
-            fat: recipe.fat_per_100g,
-          },
-          photoUrl: `${STORAGE_URL}/${recipe.slug}.jpeg`,
-        } as FoodDetail;
+        return mapRecipeDetail(recipe as RecipeRow);
       }
 
       throw new Error('Food not found');
@@ -132,57 +183,14 @@ export function useFoods(slugs: string[]) {
       const results: FoodDetail[] = [];
       
       if (foodsRes.data) {
-        (foodsRes.data as any[]).forEach(food => {
-          results.push({
-            id: food.slug as any,
-            name: food.name_uz,
-            emoji: food.emoji,
-            category: food.category,
-            source: 'uz',
-            defaultUnit: food.default_unit || 'g',
-            defaultQty: 100,
-            kcalPer100g: food.per_100g.kcal,
-            proteinG: food.per_100g.protein,
-            carbsG: food.per_100g.carbs,
-            fatG: food.per_100g.fat,
-            gramsPerUnit: food.grams_per_unit,
-            isRecipe: false,
-            nutrients: {
-              kcal: food.per_100g.kcal,
-              protein: food.per_100g.protein,
-              carbs: food.per_100g.carbs,
-              fat: food.per_100g.fat,
-              ...(food.per_100g.micros || {}),
-            },
-            photoUrl: `${STORAGE_URL}/${food.slug}.jpeg`,
-          } as FoodDetail);
+        (foodsRes.data as UqProductRow[]).forEach(food => {
+          results.push(mapProductDetail(food));
         });
       }
 
       if (recipesRes.data) {
-        (recipesRes.data as any[]).forEach(recipe => {
-          results.push({
-            id: recipe.slug as any,
-            name: recipe.name_uz,
-            emoji: recipe.emoji,
-            category: recipe.category,
-            source: 'uz',
-            defaultUnit: recipe.default_unit || 'serving',
-            defaultQty: 1,
-            kcalPer100g: recipe.kcal_per_100g,
-            proteinG: recipe.protein_per_100g,
-            carbsG: recipe.carbs_per_100g,
-            fatG: recipe.fat_per_100g,
-            gramsPerUnit: recipe.grams_per_unit || recipe.serving_grams,
-            isRecipe: true,
-            nutrients: {
-              kcal: recipe.kcal_per_100g,
-              protein: recipe.protein_per_100g,
-              carbs: recipe.carbs_per_100g,
-              fat: recipe.fat_per_100g,
-            },
-            photoUrl: `${STORAGE_URL}/${recipe.slug}.jpeg`,
-          } as FoodDetail);
+        (recipesRes.data as RecipeRow[]).forEach(recipe => {
+          results.push(mapRecipeDetail(recipe));
         });
       }
 

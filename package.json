@@ -7,10 +7,11 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "web": "pnpm --filter @fit/web",
-    "api": "pnpm --filter @fit/api"
+    "api": "node -e \"console.log('No @fit/api workspace. FitAI backend is Supabase BaaS.')\""
   },
   "engines": {
     "node": ">=20",
