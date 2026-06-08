@@ -1,7 +1,7 @@
 // Shared UI primitives — Official Premium Light Theme
 // Clean, professional UI components with subtle shadows and emerald accents.
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { FIT } from './tokens';
 import { Icon } from './Icon';
 export { Icon };
@@ -496,6 +496,10 @@ export function FoodThumb({
 }: { name?: string | null; size?: number; emoji?: string | null; tone?: Tone; photo?: string | null | undefined }) {
   const toneColors = TONES[tone];
   const [photoFailed, setPhotoFailed] = useState(false);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [photo]);
   const initials = name ? name.slice(0, 2).toUpperCase() : '··';
 
   return (

@@ -7,13 +7,13 @@ import { useSearchFoods } from '@/api/hooks';
 import { useProfile } from '@/stores/profile';
 import { useT } from '@/stores/prefs';
 import { useUI } from '@/stores/ui';
-import { Unit } from '@fit/shared-types';
+import type { Unit } from '@fit/shared-types';
 
 interface AdminFood {
   slug: string;
   name_uz: string;
-  name_ru?: string;
-  name_en?: string;
+  name_ru?: string | null;
+  name_en?: string | null;
   emoji: string;
   category: string;
   per_100g: {
@@ -25,7 +25,78 @@ interface AdminFood {
   };
   grams_per_unit: number;
   default_unit: Unit;
-  nutrients?: Record<string, number>;
+  nutrients?: Record<string, number> | null;
+}
+
+type EditableProduct = NonNullable<ReturnType<typeof useSearchFoods>['data']>[number];
+
+const UNIT_VALUES: readonly Unit[] = ['g', 'ml', 'piece', 'cup', 'tbsp', 'tsp', 'serving'];
+
+function toUnit(value: string | null | undefined): Unit {
+  return UNIT_VALUES.includes(value as Unit) ? (value as Unit) : 'g';
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === 'string') return message;
+  }
+  return 'Unknown error';
+}
+
+function getStatusCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('statusCode' in error)) return undefined;
+  const statusCode = (error as { statusCode?: unknown }).statusCode;
+  return typeof statusCode === 'string' || typeof statusCode === 'number' ? String(statusCode) : undefined;
+}
+
+function isStorageConflict(error: unknown): boolean {
+  const message = getErrorMessage(error).toLowerCase();
+  return getStatusCode(error) === '409' || message.includes('already exists') || message.includes('duplicate');
+}
+
+function formatAdminError(error: unknown, area: 'database' | 'storage'): string {
+  const message = getErrorMessage(error);
+  const lower = message.toLowerCase();
+
+  if (lower.includes('row-level security') || lower.includes('permission denied') || lower.includes('42501')) {
+    return area === 'storage'
+      ? 'Storage policy blocks this image change'
+      : 'Database policy blocks this product change';
+  }
+
+  if (lower.includes('failed to fetch') || lower.includes('network') || lower.includes('timeout')) {
+    return 'Supabase project is not reachable';
+  }
+
+  return message;
+}
+
+function normalizeProduct(foodData: AdminFood): AdminFood {
+  const slug = foodData.slug.trim();
+  const nameUz = foodData.name_uz.trim();
+
+  if (!slug) throw new Error('Slug is required');
+  if (!nameUz) throw new Error('Product name is required');
+
+  return {
+    ...foodData,
+    slug,
+    name_uz: nameUz,
+    emoji: foodData.emoji.trim() || '🍎',
+    category: foodData.category.trim() || 'Common',
+    default_unit: toUnit(foodData.default_unit),
+    grams_per_unit: Number(foodData.grams_per_unit) || 1,
+    per_100g: {
+      ...foodData.per_100g,
+      kcal: Number(foodData.per_100g.kcal) || 0,
+      protein: Number(foodData.per_100g.protein) || 0,
+      carbs: Number(foodData.per_100g.carbs) || 0,
+      fat: Number(foodData.per_100g.fat) || 0,
+      type: foodData.per_100g.type || 'food',
+    },
+  };
 }
 
 export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
@@ -37,7 +108,7 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
   const [isSyncing, setIsSyncing] = useState(true);
   
   const [q, setQ] = useState('');
-  const [editingFood, setEditingFood] = useState<any>(null);
+  const [editingFood, setEditingFood] = useState<EditableProduct | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const { data: foods, isLoading, refetch } = useSearchFoods(q, 'uz', true);
 
@@ -47,19 +118,22 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
 
   const handleSave = async (foodData: AdminFood) => {
     try {
-      const { error } = await supabase
-        .from('uq_products')
-        .upsert(foodData);
+      const payload = normalizeProduct(foodData);
+      const { slug, ...updates } = payload;
+      const request = isAdding
+        ? supabase.from('uq_products').insert(payload).select('slug').single()
+        : supabase.from('uq_products').update(updates).eq('slug', slug).select('slug').single();
+      const { error } = await request;
       
       if (error) throw error;
       
-      toast(foodData.slug ? 'Product updated' : 'Product created', 'success');
+      toast(isAdding ? 'Product created' : 'Product updated', 'success');
       setEditingFood(null);
       setIsAdding(false);
       refetch();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Save error:', err);
-      toast(err.message || 'Error saving product', 'error');
+      toast(formatAdminError(err, 'database'), 'error');
     }
   };
 
@@ -69,14 +143,16 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
       const { error } = await supabase
         .from('uq_products')
         .delete()
-        .eq('slug', slug);
+        .eq('slug', slug)
+        .select('slug')
+        .single();
       
       if (error) throw error;
       toast('Product deleted', 'success');
       refetch();
     } catch (err) {
       console.error('Delete error:', err);
-      toast('Error deleting product', 'error');
+      toast(formatAdminError(err, 'database'), 'error');
     }
   };
 
@@ -208,27 +284,29 @@ export function AdminProductsScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-function ProductEditor({ food, onClose, onSave }: { food: any, onClose: () => void, onSave: (data: AdminFood) => void }) {
+function ProductEditor({ food, onClose, onSave }: { food: EditableProduct | null, onClose: () => void, onSave: (data: AdminFood) => Promise<void> }) {
   const t = useT();
   const toast = useUI(s => s.toast);
-  
-  // Use VITE_SUPABASE_STORAGE_URL from env if available
   const STORAGE_URL = import.meta.env.VITE_SUPABASE_STORAGE_URL || 'https://vuxpysphjpqpnutpfbux.supabase.co/storage/v1/object/public/foods';
+  const raw = food?.rawData;
 
   const [formData, setFormData] = useState<AdminFood>({
-    slug: food?.id || '',
-    name_uz: food?.name || '',
-    emoji: food?.emoji || '🍎',
-    category: food?.category || 'Common',
-    per_100g: food?.rawData?.per_100g || {
-      kcal: food?.kcalPer100g || 0,
-      protein: food?.proteinG || 0,
-      carbs: food?.carbsG || 0,
-      fat: food?.fatG || 0,
-      type: 'food'
+    slug: raw?.slug || String(food?.id || ''),
+    name_uz: raw?.name_uz || food?.name || '',
+    name_ru: raw?.name_ru || null,
+    name_en: raw?.name_en || null,
+    emoji: raw?.emoji || food?.emoji || '🍎',
+    category: raw?.category || food?.category || 'Common',
+    per_100g: {
+      kcal: raw?.per_100g?.kcal || food?.kcalPer100g || 0,
+      protein: raw?.per_100g?.protein || food?.proteinG || 0,
+      carbs: raw?.per_100g?.carbs || food?.carbsG || 0,
+      fat: raw?.per_100g?.fat || food?.fatG || 0,
+      type: raw?.per_100g?.type || 'food',
     },
-    grams_per_unit: food?.gramsPerUnit || 1,
-    default_unit: food?.defaultUnit || 'g',
+    grams_per_unit: raw?.grams_per_unit || 1,
+    default_unit: toUnit(raw?.default_unit || food?.defaultUnit),
+    nutrients: raw?.nutrients || null,
   });
   
   const [isUploading, setIsUploading] = useState(false);
@@ -236,25 +314,31 @@ function ProductEditor({ food, onClose, onSave }: { food: any, onClose: () => vo
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !formData.slug) {
-      if (!formData.slug) toast('Please enter a slug first', 'warning');
+    const slug = formData.slug.trim();
+    if (!file || !slug) {
+      if (!slug) toast('Please enter a slug first', 'warning');
       return;
     }
 
     setIsUploading(true);
     try {
-      const fileName = `${formData.slug}.jpeg`;
-      const { error } = await supabase.storage
-        .from('foods')
-        .upload(fileName, file, { upsert: true, contentType: 'image/jpeg' });
-      
-      if (error) throw error;
+      const fileName = `${slug}.jpeg`;
+      const bucket = supabase.storage.from('foods');
+      const fileOptions = { contentType: file.type || 'image/jpeg' };
+      const { error: uploadError } = await bucket.upload(fileName, file, { ...fileOptions, upsert: false });
+
+      if (uploadError && isStorageConflict(uploadError)) {
+        const { error: updateError } = await bucket.update(fileName, file, fileOptions);
+        if (updateError) throw updateError;
+      } else if (uploadError) {
+        throw uploadError;
+      }
       
       setPreview(`${STORAGE_URL}/${fileName}?t=${Date.now()}`);
       toast('Image uploaded successfully', 'success');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Upload error:', err);
-      toast(err.message || 'Error uploading image', 'error');
+      toast(formatAdminError(err, 'storage'), 'error');
     } finally {
       setIsUploading(false);
     }
@@ -311,10 +395,10 @@ function ProductEditor({ food, onClose, onSave }: { food: any, onClose: () => vo
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <Input label="Category" value={formData.category} onChange={v => setFormData({...formData, category: v})} placeholder="Fruit" />
-          <Input label="Default Unit" value={formData.default_unit} onChange={v => setFormData({...formData, default_unit: v as any})} placeholder="g" />
+          <Input label="Default Unit" value={formData.default_unit} onChange={v => setFormData({...formData, default_unit: toUnit(v)})} placeholder="g" />
         </div>
 
-        <Button variant="premium" full onClick={() => onSave(formData)} style={{ marginTop: 'auto' }}>
+        <Button variant="premium" full onClick={() => { void onSave(formData); }} style={{ marginTop: 'auto' }}>
           {t.saveProduct}
         </Button>
       </div>

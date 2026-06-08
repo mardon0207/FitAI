@@ -20,10 +20,13 @@ interface Per100g {
 interface UqProductRow {
   slug: string;
   name_uz: string;
+  name_ru?: string | null;
+  name_en?: string | null;
   emoji?: string | null;
   category?: string | null;
   default_unit?: Unit | null;
   grams_per_unit?: number | null;
+  nutrients?: Record<string, number> | null;
   per_100g: Per100g;
 }
 
