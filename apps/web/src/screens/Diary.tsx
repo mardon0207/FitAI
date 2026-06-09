@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { Phone, TabBar, Card, FoodThumb, Ring } from '@/design/primitives';
-import { Icon } from '@/design/Icon';
+import { Phone, TabBar, Card, FoodThumb, IconBadge, Ring } from '@/design/primitives';
+import { Icon, type IconName } from '@/design/Icon';
 import { FIT } from '@/design/tokens';
 import { usePrefs, useT } from '@/stores/prefs';
 import { useTabNav } from '@/hooks/useTabNav';
@@ -69,11 +69,11 @@ export function DiaryScreen() {
 
   const pct = (x: number, y: number) => (y > 0 ? Math.min(1, x / y) : 0);
 
-  const meals: Array<{ n: string; type: MealType; icon: string; color: string }> = [
-    { n: t.breakfast, type: 'breakfast', icon: '🥐', color: FIT.primary },
-    { n: t.lunch, type: 'lunch', icon: '🍱', color: FIT.carbs },
-    { n: t.dinner, type: 'dinner', icon: '🍲', color: FIT.protein },
-    { n: t.snack, type: 'snack', icon: '🍎', color: FIT.purple },
+  const meals: Array<{ n: string; type: MealType; icon: IconName; color: string }> = [
+    { n: t.breakfast, type: 'breakfast', icon: 'sun', color: FIT.accent },
+    { n: t.lunch, type: 'lunch', icon: 'diary', color: FIT.primary },
+    { n: t.dinner, type: 'dinner', icon: 'moon', color: FIT.protein },
+    { n: t.snack, type: 'snack', icon: 'apple', color: FIT.purple },
   ];
 
   return (
@@ -81,10 +81,10 @@ export function DiaryScreen() {
       {/* Header & Date Strip */}
       <div style={{ padding: '12px 24px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <div style={{ fontSize: 28, fontWeight: 900, color: FIT.text, letterSpacing: -1 }}>{t.diary}</div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: FIT.text, letterSpacing: 0 }}>{t.diary}</div>
           <motion.button 
              whileTap={{ scale: 0.9 }}
-             style={{ width: 44, height: 44, borderRadius: 15, background: '#FFFFFF', border: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+             style={{ width: 44, height: 44, borderRadius: 12, background: '#FFFFFF', border: `1px solid ${FIT.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: FIT.shadowSm }}>
             <Icon name="calendar" size={22} color={FIT.primary} />
           </motion.button>
         </div>
@@ -100,7 +100,7 @@ export function DiaryScreen() {
                 onClick={() => !d.isFuture && setSelectedYmd(d.ymd)}
                 disabled={d.isFuture}
                 style={{
-                  flex: 1, height: 74, borderRadius: 20,
+                  flex: 1, height: 70, borderRadius: 14,
                   background: active ? FIT.primary : '#FFFFFF',
                   border: active ? 'none' : '1px solid #E5E7EB',
                   display: 'flex', flexDirection: 'column',
@@ -109,10 +109,10 @@ export function DiaryScreen() {
                   opacity: d.isFuture ? 0.3 : 1,
                   cursor: d.isFuture ? 'not-allowed' : 'pointer',
                   transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: active ? '0 4px 16px rgba(5,150,105,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
+                  boxShadow: active ? FIT.shadowSm : 'none',
                 }}
               >
-                <span style={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0.5 }}>{d.label}</span>
+                <span style={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0 }}>{d.label}</span>
                 <span style={{ fontSize: 22, fontWeight: 900, fontFamily: FIT.mono }}>{d.day}</span>
               </motion.button>
             );
@@ -138,7 +138,7 @@ export function DiaryScreen() {
                   </div>
                 </Ring>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 11, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 0, marginBottom: 4 }}>
                     {t.resultToday}
                   </div>
                   <div style={{ fontSize: 28, fontWeight: 900, fontFamily: FIT.mono, color: FIT.text, letterSpacing: -1 }}>
@@ -166,15 +166,10 @@ export function DiaryScreen() {
                 <motion.div variants={itemVariants} key={m.type}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ 
-                        width: 44, height: 44, borderRadius: 16, background: `${m.color}12`, 
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22,
-                      }}>
-                        {m.icon}
-                      </div>
+                      <IconBadge icon={m.icon} color={m.color} size={44} radius={12} />
                       <div>
                         <div style={{ fontSize: 18, fontWeight: 900, color: FIT.text }}>{m.n}</div>
-                        <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1 }}>
+                        <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>
                           {mealKcal} {t.kcal}
                         </div>
                       </div>
@@ -183,9 +178,9 @@ export function DiaryScreen() {
                       whileTap={{ scale: 0.9 }}
                       onClick={() => navigate(`/search?meal=${m.type}`)}
                       style={{
-                        width: 40, height: 40, borderRadius: 14, background: FIT.primary,
+                        width: 40, height: 40, borderRadius: 12, background: FIT.primary,
                         border: 'none', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        boxShadow: '0 4px 12px rgba(5,150,105,0.3)'
+                        boxShadow: FIT.shadowSm
                       }}
                     >
                       <Icon name="plus" size={20} strokeWidth={3} />
@@ -256,7 +251,7 @@ function MacroBarMini({ label, value, target, color }: { label: string; value: n
   const p = Math.min(1, value / target);
   return (
     <div style={{ flex: 1 }}>
-      <div style={{ fontSize: 10, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>{label}</div>
+      <div style={{ fontSize: 10, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 0, marginBottom: 8 }}>{label}</div>
       <div style={{ fontSize: 15, fontWeight: 900, color: FIT.text, fontFamily: FIT.mono, marginBottom: 6 }}>{Math.round(value)}g</div>
       <div style={{ height: 4, background: '#F1F5F9', borderRadius: 2, overflow: 'hidden' }}>
         <motion.div 

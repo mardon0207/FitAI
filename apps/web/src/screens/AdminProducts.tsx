@@ -25,7 +25,6 @@ interface AdminFood {
   };
   grams_per_unit: number;
   default_unit: Unit;
-  nutrients?: Record<string, number> | null;
 }
 
 type EditableProduct = NonNullable<ReturnType<typeof useSearchFoods>['data']>[number];
@@ -306,7 +305,6 @@ function ProductEditor({ food, onClose, onSave }: { food: EditableProduct | null
     },
     grams_per_unit: raw?.grams_per_unit || 1,
     default_unit: toUnit(raw?.default_unit || food?.defaultUnit),
-    nutrients: raw?.nutrients || null,
   });
   
   const [isUploading, setIsUploading] = useState(false);

@@ -313,7 +313,7 @@ export const useDiary = create<DiaryState>()(
             value: a.amount,
             unit: a.unit as any,
             kcalBurned: Number(a.kcal_burned) || 0,
-            addedAt: new Date(a.created_at).getTime(),
+            addedAt: a.created_at ? new Date(a.created_at).getTime() : Date.now(),
           }));
           set((s) => ({
             activities: [...s.activities.filter(e => !mapped.find(m => m.id === e.id)), ...mapped]

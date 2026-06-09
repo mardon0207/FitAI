@@ -95,6 +95,11 @@ export function FoodDetailScreen() {
   const step = (unit === 'g' || unit === 'ml') ? 10 : 1;
   const fmt = (n: number | undefined, decimals = 0) =>
     n === undefined || isNaN(n) ? '—' : decimals === 0 ? Math.round(n).toString() : n.toFixed(decimals);
+  const macroCards = [
+    { key: 'protein' as const, label: t.protein, color: FIT.protein },
+    { key: 'carbs' as const, label: t.carbs, color: FIT.carbs },
+    { key: 'fat' as const, label: t.fat, color: FIT.fat },
+  ];
 
   return (
     <Phone>
@@ -122,13 +127,13 @@ export function FoodDetailScreen() {
         <div style={{ position: 'relative', zIndex: 3, padding: '0 20px' }}>
           {/* Header Card */}
           <div style={{
-            background: '#FFFFFF', borderRadius: 28, padding: '24px 20px',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+            background: '#FFFFFF', borderRadius: 16, padding: '24px 20px',
+            boxShadow: FIT.shadowSm,
             border: `1px solid ${'#F1F5F9'}`
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 26, fontWeight: 900, color: FIT.text, lineHeight: 1.1 }}>{food.name}</div>
+                <div style={{ fontSize: 26, fontWeight: 900, color: FIT.text, lineHeight: 1.1, letterSpacing: 0 }}>{food.name}</div>
                 <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
                    <span style={{ padding: '2px 8px', background: `${FIT.primary}15`, color: FIT.primary, borderRadius: 8, fontSize: 10, fontWeight: 800 }}>{food.isRecipe ? t.nationalDish : t.ingredient}</span>
                 </div>
@@ -143,7 +148,7 @@ export function FoodDetailScreen() {
           {/* Controls */}
           <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
             <div style={{
-              flex: 1.2, background: '#FFFFFF', borderRadius: 20, padding: 16,
+              flex: 1.2, background: '#FFFFFF', borderRadius: 16, padding: 16,
               boxShadow: FIT.shadowSm, border: `1px solid ${'#F1F5F9'}`
             }}>
               <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{t.amount}</div>
@@ -156,7 +161,7 @@ export function FoodDetailScreen() {
               </div>
             </div>
             <div style={{
-              flex: 1, background: '#FFFFFF', borderRadius: 20, padding: 16,
+              flex: 1, background: '#FFFFFF', borderRadius: 16, padding: 16,
               boxShadow: FIT.shadowSm, border: `1px solid ${'#F1F5F9'}`
             }}>
               <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>{t.unit}</div>
@@ -167,7 +172,7 @@ export function FoodDetailScreen() {
           </div>
 
           {/* Meal Selection - MOVED HERE to avoid overlapping with bottom button */}
-          <div style={{ marginTop: 20, padding: '16px', background: '#F8FAFC', borderRadius: 20, border: `1px solid ${'#F1F5F9'}` }}>
+          <div style={{ marginTop: 20, padding: '16px', background: '#F8FAFC', borderRadius: 16, border: `1px solid ${'#F1F5F9'}` }}>
              <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', marginBottom: 12 }}>{t.atWhatTime}</div>
              <div style={{ display: 'flex', gap: 8, overflow: 'auto', paddingBottom: 4 }}>
                 {['breakfast', 'lunch', 'dinner', 'snack'].map(m => (
@@ -182,10 +187,10 @@ export function FoodDetailScreen() {
           <div style={{ marginTop: 24, paddingBottom: 20 }}>
              <div style={{ fontSize: 16, fontWeight: 800, color: FIT.text, marginBottom: 12 }}>{t.composition}</div>
              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                {['protein', 'carbs', 'fat'].map(k => (
-                  <div key={k} style={{ padding: 14, background: `${(FIT as any)[k]}10`, borderRadius: 16, border: `1px solid ${(FIT as any)[k]}30` }}>
-                     <div style={{ fontSize: 11, color: (FIT as any)[k], fontWeight: 800, textTransform: 'uppercase' }}>{t[k as keyof typeof t]}</div>
-                     <div style={{ fontSize: 18, fontWeight: 900, marginTop: 4, color: (FIT as any)[k] }}>{fmt(nutrients[k], 1)}g</div>
+                {macroCards.map((item) => (
+                  <div key={item.key} style={{ padding: 14, background: `${item.color}10`, borderRadius: 14, border: `1px solid ${item.color}30` }}>
+                     <div style={{ fontSize: 11, color: item.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>{item.label}</div>
+                     <div style={{ fontSize: 18, fontWeight: 900, marginTop: 4, color: item.color }}>{fmt(nutrients[item.key], 1)}g</div>
                   </div>
                 ))}
              </div>
@@ -201,7 +206,7 @@ export function FoodDetailScreen() {
                  gap: 8,
                  background: '#F8FAFC',
                  padding: 16,
-                 borderRadius: 20,
+                 borderRadius: 16,
                  border: `1px solid ${'#F1F5F9'}`
                }}>
                   {Object.entries(nutrients)
@@ -231,10 +236,10 @@ export function FoodDetailScreen() {
           onClick={handleSave}
           disabled={saved || saving}
           style={{
-            height: 56, borderRadius: 18, fontSize: 16, fontWeight: 900,
+            height: 56, borderRadius: 14, fontSize: 16, fontWeight: 900,
             boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
             background: saved ? '#10B981' : FIT.primary,
-            color: FIT.text,
+            color: '#FFFFFF',
             opacity: 1, // Ensure no transparency
           }}
         >

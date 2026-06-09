@@ -1,17 +1,17 @@
 ﻿import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, type Variants } from 'framer-motion';
-import { Phone, TopBar, Chip, FoodThumb, Card } from '@/design/primitives';
-import { Icon } from '@/design/Icon';
+import { Phone, TopBar, Chip, FoodThumb, Card, IconBadge } from '@/design/primitives';
+import { Icon, type IconName } from '@/design/Icon';
 import { FIT, type I18NStrings } from '@/design/tokens';
 import { usePrefs, useT } from '@/stores/prefs';
 import { useSearchFoods } from '@/api/hooks';
 import { ErrorState } from '@/components/ErrorState';
 
 const TABS = (t: I18NStrings) => [
-  { id: 'all', icon: '✨', name: t.all },
-  { id: 'recipes', icon: '🍽', name: t.national },
-  { id: 'ingredients', icon: '🥗', name: t.ingredient },
+  { id: 'all', icon: 'sparkle' as IconName, name: t.all },
+  { id: 'recipes', icon: 'diary' as IconName, name: t.national },
+  { id: 'ingredients', icon: 'leaf' as IconName, name: t.ingredient },
 ];
 
 const MEAL_OPTIONS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
@@ -69,14 +69,14 @@ export function SearchScreen() {
       {/* Search Header Section */}
       <div style={{ padding: '0 20px 16px', position: 'sticky', top: 0, zIndex: 100 }}>
         <div  style={{
-          height: 60, borderRadius: 22,
+          height: 56, borderRadius: 14,
           display: 'flex', alignItems: 'center', padding: '0 20px', gap: 14,
-          border: query ? `1px solid ${FIT.cyan}` : '1px solid rgba(255,255,255,0.1)',
-          background: '#F1F5F9',
+          border: query ? `1px solid ${FIT.primary}` : `1px solid ${FIT.border}`,
+          background: '#FFFFFF',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          boxShadow: query ? `0 0 20px ${FIT.cyan}33` : 'none',
+          boxShadow: query ? FIT.shadowSm : 'none',
         }}>
-          <Icon name="search" size={22} color={query ? FIT.cyan : '#64748B'} strokeWidth={2.5} />
+          <Icon name="search" size={22} color={query ? FIT.primary : '#64748B'} strokeWidth={2.5} />
           <input
             autoFocus
             value={query}
@@ -92,7 +92,7 @@ export function SearchScreen() {
             <div style={{
               width: 20, height: 20, borderRadius: 10,
               border: `2px solid rgba(255,255,255,0.1)`,
-              borderTopColor: FIT.cyan,
+              borderTopColor: FIT.primary,
               animation: 'spin 0.8s linear infinite',
               flexShrink: 0,
             }} />
@@ -123,18 +123,17 @@ export function SearchScreen() {
             <button
               key={x.id}
               onClick={() => setTab(x.id)}
-              className={tab === x.id ? "neon-glow-cyan" : ""}
               style={{
                 display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px',
-                borderRadius: 16, fontSize: 14, fontWeight: 800,
-                background: tab === x.id ? FIT.cyan : '#F1F5F9',
-                color: tab === x.id ? '#000' : '#94A3B8',
+                borderRadius: 12, fontSize: 14, fontWeight: 800,
+                background: tab === x.id ? FIT.primary : '#FFFFFF',
+                color: tab === x.id ? '#FFFFFF' : '#64748B',
                 cursor: 'pointer', transition: 'all 0.25s', whiteSpace: 'nowrap',
-                boxShadow: tab === x.id ? `0 0 20px ${FIT.cyan}44` : 'none',
-                border: tab === x.id ? 'none' : '1px solid rgba(255,255,255,0.04)',
+                boxShadow: tab === x.id ? FIT.shadowSm : 'none',
+                border: tab === x.id ? `1px solid ${FIT.primary}` : `1px solid ${FIT.border}`,
               }}
             >
-              <span style={{ fontSize: 16 }}>{x.icon}</span>
+              <Icon name={x.icon} size={16} color="currentColor" strokeWidth={2} />
               {x.name}
             </button>
           ))}
@@ -147,7 +146,7 @@ export function SearchScreen() {
           <motion.div variants={itemVariants} style={{ marginBottom: 32 }}>
             <div style={{
               fontSize: 12, color: '#64748B', fontWeight: 900,
-              textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 16,
+              textTransform: 'uppercase', letterSpacing: 0, marginBottom: 16,
             }}>
               {t.popularSearches}
             </div>
@@ -159,7 +158,7 @@ export function SearchScreen() {
                   onClick={() => setQuery(q)}
                   
                   style={{
-                    padding: '12px 22px', borderRadius: 18,
+                    padding: '12px 18px', borderRadius: 12,
                     border: '1px solid #E5E7EB', 
                     background: '#F1F5F9',
                     fontSize: 14, fontWeight: 800, cursor: 'pointer', color: FIT.text,
@@ -180,13 +179,13 @@ export function SearchScreen() {
              {isLoading ? (
                [1, 2, 3, 4, 5, 6].map(i => (
                  <div key={i} className="shimmer" style={{
-                   height: 90, borderRadius: 24, background: 'rgba(255,255,255,0.02)',
+                   height: 90, borderRadius: 16, background: '#FFFFFF',
                    opacity: 1 - i * 0.1,
                  }} />
                ))
              ) : results.length === 0 && query ? (
                <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-                 <div style={{ fontSize: 72, marginBottom: 20 }}>🔍</div>
+                 <IconBadge icon="search" color={FIT.primary} size={72} radius={20} />
                  <div style={{ fontSize: 24, fontWeight: 900, color: FIT.text, marginBottom: 12 }}>{t.noResults}</div>
                  <div style={{ fontSize: 16, color: '#64748B', marginBottom: 32, lineHeight: 1.6, fontWeight: 600 }}>
                     {t.noResultsMsg.replace('{query}', query)}
@@ -196,11 +195,11 @@ export function SearchScreen() {
                    onClick={() => navigate('/manual')}
                    
                    style={{
-                     padding: '18px 36px', borderRadius: 20,
-                     background: FIT.cyan, color: '#000',
+                     padding: '18px 36px', borderRadius: 14,
+                     background: FIT.primary, color: '#FFFFFF',
                      fontSize: 16, fontWeight: 900, border: 'none', cursor: 'pointer',
-                     boxShadow: `0 0 30px ${FIT.cyan}44`,
-                     textTransform: 'uppercase', letterSpacing: 1
+                     boxShadow: FIT.shadowSm,
+                     textTransform: 'uppercase', letterSpacing: 0
                    }}
                  >
                    {t.addManual}
@@ -216,10 +215,8 @@ export function SearchScreen() {
                    whileTap={{ scale: 0.98 }}
                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
                  >
-                   <Card  pad={16} style={{ 
+                   <Card pad={16} style={{ 
                      display: 'flex', gap: 18, alignItems: 'center', 
-                     background: 'rgba(255,255,255,0.02)',
-                     border: '1px solid #E5E7EB'
                    }}>
                      <FoodThumb emoji={r.emoji} photo={r.photoUrl ?? undefined} tone={r.isRecipe ? 'amber' : 'green'} size={56} />
                      <div style={{ flex: 1, minWidth: 0 }}>
@@ -228,22 +225,22 @@ export function SearchScreen() {
                        </div>
                        <div style={{ fontSize: 12, color: '#64748B', fontWeight: 800, marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
                          <span style={{ 
-                           padding: '2px 10px', background: r.isRecipe ? `${FIT.neonPink}22` : `${FIT.cyan}22`,
-                           color: r.isRecipe ? FIT.neonPink : FIT.cyan,
-                           borderRadius: 8, fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0.5
+                           padding: '2px 10px', background: r.isRecipe ? `${FIT.protein}18` : `${FIT.primary}18`,
+                           color: r.isRecipe ? FIT.protein : FIT.primary,
+                           borderRadius: 8, fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 0
                          }}>
                            {r.isRecipe ? t.national : t.ingredient}
                          </span>
                          {r.category && <span style={{ opacity: 0.8 }}>{r.category}</span>}
                        </div>
                         <div style={{ display: 'flex', gap: 14, marginTop: 10, fontSize: 12, fontWeight: 900, fontFamily: FIT.mono }}>
-                           <span style={{ color: FIT.lime }}>P {fmt(r.proteinG)}</span>
-                           <span style={{ color: FIT.cyan }}>C {fmt(r.carbsG)}</span>
-                           <span style={{ color: FIT.neonPink }}>F {fmt(r.fatG)}</span>
+                           <span style={{ color: FIT.protein }}>P {fmt(r.proteinG)}</span>
+                           <span style={{ color: FIT.carbs }}>C {fmt(r.carbsG)}</span>
+                           <span style={{ color: FIT.fat }}>F {fmt(r.fatG)}</span>
                         </div>
                       </div>
                       <div style={{ textAlign: 'right', paddingRight: 4 }}>
-                        <div style={{ fontSize: 26, fontWeight: 950, fontFamily: FIT.mono, color: FIT.cyan, letterSpacing: -2 }}>
+                        <div style={{ fontSize: 26, fontWeight: 950, fontFamily: FIT.mono, color: FIT.primary, letterSpacing: 0 }}>
                           {fmt(r.kcalPer100g)}
                         </div>
                        <div style={{ fontSize: 10, color: '#64748B', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1 }}>{t.kcal}</div>
@@ -259,15 +256,15 @@ export function SearchScreen() {
           <motion.div variants={itemVariants} style={{ marginTop: 48, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             <div style={{
               fontSize: 12, color: '#64748B', fontWeight: 900,
-              textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 20,
+              textTransform: 'uppercase', letterSpacing: 0, marginBottom: 20,
             }}>
               {t.extraOptions}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               {[
-                { i: '🧩', n: t.compose, route: '/composer', c: FIT.cyan },
-                { i: '✏️', n: t.manual, route: '/manual', c: FIT.lime },
-                { i: '▥', n: t.barcode, route: '/barcode', c: FIT.neonPink },
+                { i: 'grid' as IconName, n: t.compose, route: '/composer', c: FIT.primary },
+                { i: 'edit' as IconName, n: t.manual, route: '/manual', c: FIT.accent },
+                { i: 'barcode' as IconName, n: t.barcode, route: '/barcode', c: FIT.protein },
               ].map((o) => (
                 <button
                   key={o.route}
@@ -275,14 +272,14 @@ export function SearchScreen() {
                   
                   style={{
                     display: 'flex', gap: 14, padding: '20px 18px', 
-                    borderRadius: 24, alignItems: 'center',
+                    borderRadius: 16, alignItems: 'center',
                     border: '1px solid #E5E7EB', 
-                    background: 'rgba(255,255,255,0.02)',
+                    background: '#FFFFFF',
                     cursor: 'pointer', textAlign: 'left',
                     transition: 'all 0.2s'
                   }}
                 >
-                  <span style={{ fontSize: 28 }}>{o.i}</span>
+                  <IconBadge icon={o.i} color={o.c} size={38} radius={10} />
                   <span style={{ fontSize: 15, fontWeight: 800, color: FIT.text }}>{o.n}</span>
                 </button>
               ))}

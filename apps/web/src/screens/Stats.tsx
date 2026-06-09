@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, type Variants } from 'framer-motion';
-import { Phone, TabBar, Card, Stat } from '@/design/primitives';
-import { Icon } from '@/design/Icon';
+import { Phone, TabBar, Card, IconBadge } from '@/design/primitives';
+import { Icon, type IconName } from '@/design/Icon';
 import { FIT, type I18NStrings } from '@/design/tokens';
 import { usePrefs, useT } from '@/stores/prefs';
 import { useTabNav } from '@/hooks/useTabNav';
@@ -94,32 +94,32 @@ export function StatsScreen() {
   const avgBurned = Math.round(burnedData.reduce((a, b) => a + b, 0) / dataPoints.length);
   const currentWeight = weightRecords[weightRecords.length - 1]?.kg ?? '—';
 
-  const statsCards = [
-    { icon: '🍎', label: t.intake, value: avgKcal, unit: t.kcal, color: FIT.primary },
-    { icon: '🔥', label: t.burned, value: avgBurned, unit: t.kcal, color: '#22C55E' },
-    { icon: '⚖️', label: t.weight, value: currentWeight, unit: 'kg', color: FIT.fat },
-    { icon: '💧', label: t.water, value: Math.round(waterRecords.reduce((s, r) => s + r.ml, 0) / 7), unit: 'ml', color: '#0EA5E9' },
+  const statsCards: Array<{ icon: IconName; label: string; value: number | string; unit: string; color: string }> = [
+    { icon: 'apple', label: t.intake, value: avgKcal, unit: t.kcal, color: FIT.primary },
+    { icon: 'fire', label: t.burned, value: avgBurned, unit: t.kcal, color: FIT.orange },
+    { icon: 'scale', label: t.weight, value: currentWeight, unit: 'kg', color: FIT.purple },
+    { icon: 'droplet', label: t.water, value: Math.round(waterRecords.reduce((s, r) => s + r.ml, 0) / 7), unit: 'ml', color: FIT.sky },
   ];
 
   return (
     <Phone>
       <div style={{ padding: '12px 24px 20px' }}>
-        <div style={{ fontSize: 28, fontWeight: 900, color: FIT.text, letterSpacing: -1, marginBottom: 24 }}>{t.stats}</div>
+        <div style={{ fontSize: 28, fontWeight: 900, color: FIT.text, letterSpacing: 0, marginBottom: 24 }}>{t.stats}</div>
         
-        <div style={{ display: 'flex', background: '#F1F5F9', padding: 4, borderRadius: 18 }}>
+        <div style={{ display: 'flex', background: '#F1F5F9', padding: 4, borderRadius: 14, border: `1px solid ${FIT.border}` }}>
           {PERIOD_KEYS.map((p) => (
             <motion.button
               key={p}
               whileTap={{ scale: 0.95 }}
               onClick={() => setPeriod(p)}
               style={{
-                flex: 1, padding: '12px 0', borderRadius: 14, border: 'none',
+                flex: 1, padding: '12px 0', borderRadius: 10, border: 'none',
                 background: p === period ? FIT.primary : 'transparent',
                 color: p === period ? '#fff' : FIT.textMuted,
                 fontSize: 13, fontWeight: 900, cursor: 'pointer',
-                textTransform: 'uppercase', letterSpacing: 1,
+                textTransform: 'uppercase', letterSpacing: 0,
                 transition: 'all 0.25s',
-                boxShadow: p === period ? '0 2px 8px rgba(5,150,105,0.3)' : 'none',
+                boxShadow: p === period ? FIT.shadowSm : 'none',
               }}
             >
               {t[p]}
@@ -133,10 +133,10 @@ export function StatsScreen() {
           {/* KPI Grid */}
           <motion.div variants={itemVariants} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 24 }}>
             {statsCards.map((c, i) => (
-              <Card key={i} pad={16}>
+              <Card key={i} pad={16} style={{ minHeight: 112 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                  <span style={{ fontSize: 18 }}>{c.icon}</span>
-                  <span style={{ fontSize: 10, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 1 }}>{c.label}</span>
+                  <IconBadge icon={c.icon} color={c.color} size={34} radius={10} />
+                  <span style={{ fontSize: 10, fontWeight: 900, color: FIT.textMuted, textTransform: 'uppercase', letterSpacing: 0 }}>{c.label}</span>
                 </div>
                 <div style={{ fontSize: 24, fontWeight: 900, color: FIT.text, fontFamily: FIT.mono }}>
                   {c.value}<span style={{ fontSize: 11, color: FIT.textMuted, marginLeft: 4 }}>{c.unit}</span>
@@ -151,7 +151,7 @@ export function StatsScreen() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                 <div>
                   <div style={{ fontSize: 18, fontWeight: 900, color: FIT.text }}>{t.kcalBalance}</div>
-                  <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase' }}>{t.goal}: {targetKcal} kcal</div>
+                  <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>{t.goal}: {targetKcal} kcal</div>
                 </div>
                 <Icon name="stats" size={24} color={FIT.primary} />
               </div>
@@ -160,11 +160,11 @@ export function StatsScreen() {
               <div style={{ display: 'flex', gap: 16, marginBottom: 16, paddingLeft: 2 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 12, height: 3, borderRadius: 1.5, background: FIT.primary }} />
-                  <span style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase' }}>{t.intake}</span>
+                  <span style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>{t.intake}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 12, height: 1, borderTop: `2px dashed ${FIT.fat}` }} />
-                  <span style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase' }}>{t.goal}</span>
+                  <span style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>{t.goal}</span>
                 </div>
               </div>
 
@@ -187,7 +187,7 @@ export function StatsScreen() {
 
           {/* Daily History */}
           <motion.div variants={itemVariants}>
-            <div style={{ fontSize: 18, fontWeight: 900, color: FIT.text, marginBottom: 16, paddingLeft: 4 }}>{t.dailyHistory}</div>
+            <div style={{ fontSize: 18, fontWeight: 900, color: FIT.text, marginBottom: 16, paddingLeft: 4, letterSpacing: 0 }}>{t.dailyHistory}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {dataPoints.slice(-5).reverse().map((d: any, i: number) => {
                 const kcal = caloriesData[dataPoints.length - 1 - i] || 0;
@@ -196,7 +196,7 @@ export function StatsScreen() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
                         <div style={{ fontSize: 15, fontWeight: 800, color: FIT.text }}>{d.label}</div>
-                        <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 700, textTransform: 'uppercase' }}>{d.dateKey}</div>
+                        <div style={{ fontSize: 11, color: FIT.textMuted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0 }}>{d.dateKey}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: 18, fontWeight: 900, color: kcal > targetKcal ? FIT.fat : FIT.primary, fontFamily: FIT.mono }}>

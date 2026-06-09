@@ -3,13 +3,46 @@ import { persist } from 'zustand/middleware';
 import { supabase } from '@/lib/supabase';
 import type { Profile, Goal, ActivityLevel, Gender } from '@fit/shared-types';
 
+type ProfileRole = 'user' | 'admin';
+type EditableProfilePatch = Omit<Partial<ProfileState>, 'role'>;
+
 interface ProfileState extends Profile {
-  role?: 'user' | 'admin';
+  role?: ProfileRole;
   hasCompletedQuiz: boolean;
-  updateProfile: (p: Partial<ProfileState>) => void;
+  updateProfile: (p: EditableProfilePatch) => void;
   pullFromSupabase: () => Promise<void>;
   pushToSupabase: () => Promise<void>;
   reset: () => void;
+}
+
+const GENDERS: readonly Gender[] = ['male', 'female'];
+const GOALS: readonly Goal[] = ['lose', 'maintain', 'gain'];
+const ACTIVITY_LEVELS: readonly ActivityLevel[] = [
+  'sedentary',
+  'light',
+  'moderate',
+  'active',
+  'very_active',
+  'low',
+  'medium',
+  'high',
+];
+const ROLES: readonly ProfileRole[] = ['user', 'admin'];
+
+function asGender(value: string | null, fallback: Gender): Gender {
+  return GENDERS.includes(value as Gender) ? (value as Gender) : fallback;
+}
+
+function asGoal(value: string | null, fallback: Goal): Goal {
+  return GOALS.includes(value as Goal) ? (value as Goal) : fallback;
+}
+
+function asActivityLevel(value: string | null, fallback: ActivityLevel): ActivityLevel {
+  return ACTIVITY_LEVELS.includes(value as ActivityLevel) ? (value as ActivityLevel) : fallback;
+}
+
+function asRole(value: string | null): ProfileRole {
+  return ROLES.includes(value as ProfileRole) ? (value as ProfileRole) : 'user';
 }
 
 export const useProfile = create<ProfileState>()(
@@ -61,15 +94,15 @@ export const useProfile = create<ProfileState>()(
           set({
             name: data.full_name || session.user.user_metadata?.full_name || get().name,
             email: session.user.email || '',
-            gender: (data.gender as any) || get().gender,
+            gender: asGender(data.gender, get().gender),
             birthDate,
             age,
             height: Number(data.height) || get().height,
             weight: Number(data.weight) || get().weight,
-            goal: (data.goal as any) || get().goal,
-            activityLevel: (data.activity_level as any) || get().activityLevel,
+            goal: asGoal(data.goal, get().goal),
+            activityLevel: asActivityLevel(data.activity_level, get().activityLevel),
             photoUrl: data.photo_url || get().photoUrl,
-            role: data.role || 'user',
+            role: asRole(data.role),
             hasCompletedQuiz: true,
           });
         }
@@ -90,7 +123,6 @@ export const useProfile = create<ProfileState>()(
           goal: s.goal,
           activity_level: s.activityLevel,
           photo_url: s.photoUrl,
-          role: s.role,
           updated_at: new Date().toISOString(),
         });
       },

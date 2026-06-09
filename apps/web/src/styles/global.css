@@ -2,9 +2,9 @@
 
 :root {
   /* Official Premium Light Theme */
-  --fit-primary: #059669;
-  --fit-primary-dark: #047857;
-  --fit-primary-soft: rgba(5, 150, 105, 0.1);
+  --fit-primary: #10B981;
+  --fit-primary-dark: #059669;
+  --fit-primary-soft: #D1FAE5;
 
   --fit-accent: #F59E0B;
   --fit-accent-soft: rgba(245, 158, 11, 0.1);
@@ -27,9 +27,9 @@
   --fit-border: rgba(229, 231, 235, 0.6);
   --fit-border-soft: rgba(243, 244, 246, 0.6);
 
-  --fit-shadow-sm: 0 2px 8px -2px rgba(5, 150, 105, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
-  --fit-shadow-md: 0 12px 32px -8px rgba(5, 150, 105, 0.12), 0 4px 12px -4px rgba(0, 0, 0, 0.04);
-  --fit-shadow-lg: 0 24px 64px -12px rgba(5, 150, 105, 0.18), 0 12px 24px -8px rgba(0, 0, 0, 0.06);
+  --fit-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+  --fit-shadow-md: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.06);
+  --fit-shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
 
   --fit-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --fit-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
@@ -141,13 +141,11 @@ a {
 /* ═══════ Card Styles ═══════ */
 
 .card-elevated {
-  background: var(--fit-surface);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-radius: 20px;
-  box-shadow: var(--fit-shadow-md);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: var(--fit-shadow-sm);
+  border: 1px solid var(--fit-border);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-elevated[data-fit-tap="true"]:active {
@@ -156,24 +154,20 @@ a {
 }
 
 .card-flat {
-  background: var(--fit-surface-alt);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: #F1F5F9;
+  border-radius: 16px;
+  border: 1px solid var(--fit-border);
 }
 
 /* ═══════ Premium UI Effects ═══════ */
 
 .mesh-gradient-bg {
-  background: radial-gradient(circle at 10% 20%, rgba(236, 253, 245, 0.8) 0%, transparent 50%),
-              radial-gradient(circle at 90% 80%, rgba(236, 253, 245, 0.6) 0%, transparent 50%),
-              var(--fit-bg);
+  background: var(--fit-bg);
 }
 
 .premium-gradient {
-  background: linear-gradient(135deg, #10B981 0%, #047857 100%) !important;
-  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.4) !important;
+  background: linear-gradient(135deg, var(--fit-primary) 0%, var(--fit-primary-dark) 100%) !important;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--fit-primary) 55%, transparent) !important;
   position: relative;
   overflow: hidden;
   border: none !important;

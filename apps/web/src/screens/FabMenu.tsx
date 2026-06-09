@@ -1,12 +1,13 @@
 // Quick-log menu shown when user taps the + FAB in the tab bar.
 
 import { useNavigate } from 'react-router-dom';
-import { Phone } from '@/design/primitives';
-import { Icon } from '@/design/Icon';
+import { IconBadge, Phone } from '@/design/primitives';
+import { Icon, type IconName } from '@/design/Icon';
 import { FIT } from '@/design/tokens';
+import { useT } from '@/stores/prefs';
 
 interface FabItem {
-  icon: string;
+  icon: IconName;
   name: string;
   desc: string;
   color: string;
@@ -15,12 +16,13 @@ interface FabItem {
 
 export function FabMenu() {
   const navigate = useNavigate();
+  const t = useT();
 
   const items: FabItem[] = [
-    { icon: '🔍', name: 'Qidirish', desc: 'Ovqat nomidan izlash', color: FIT.primary, route: '/search' },
-    { icon: '🧩', name: "Ingredientlardan yig'ish", desc: 'Ingredientlardan taom', color: FIT.protein, route: '/composer' },
-    { icon: '📊', name: 'Shtrix-kod', desc: "Qadoqdan o'qish", color: FIT.carbs, route: '/barcode' },
-    { icon: '✏️', name: "Qo'lda qo'shish", desc: 'Yangi taom yaratish', color: FIT.fat, route: '/manual' },
+    { icon: 'search', name: t.searchFood, desc: t.searchPlaceholder, color: FIT.primary, route: '/search' },
+    { icon: 'grid', name: t.compose, desc: t.composerSearchSub, color: FIT.protein, route: '/composer' },
+    { icon: 'barcode', name: t.barcode, desc: t.barcode, color: FIT.carbs, route: '/barcode' },
+    { icon: 'edit', name: t.addManual, desc: t.manual, color: FIT.fat, route: '/manual' },
   ];
 
   return (
@@ -37,9 +39,9 @@ export function FabMenu() {
       >
         <div style={{
           fontSize: 12, color: FIT.primary, fontWeight: 800,
-          textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 16, textAlign: 'center',
+          textTransform: 'uppercase', letterSpacing: 0, marginBottom: 16, textAlign: 'center',
         }}>
-          QANDAY QO&apos;SHAMIZ?
+          {t.extraOptions}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {items.map((it) => (
@@ -54,18 +56,13 @@ export function FabMenu() {
                 display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', 
                 background: '#FFFFFF',
                 border: '1px solid #E5E7EB',
-                borderRadius: 24, cursor: 'pointer',
+                borderRadius: 16, cursor: 'pointer',
                 textAlign: 'left', width: '100%',
                 transition: 'transform 0.2s',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                boxShadow: FIT.shadowSm,
               }}
             >
-              <div style={{
-                width: 52, height: 52, borderRadius: 16, background: `${it.color}12`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24,
-              }}>
-                {it.icon}
-              </div>
+              <IconBadge icon={it.icon} color={it.color} size={52} radius={14} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 16, fontWeight: 800, color: FIT.text }}>{it.name}</div>
                 <div style={{ fontSize: 13, color: FIT.textMuted, marginTop: 4, fontWeight: 500 }}>{it.desc}</div>
@@ -81,7 +78,7 @@ export function FabMenu() {
           style={{
             position: 'absolute', bottom: 40, left: '50%', transform: 'translateX(-50%)',
             width: 64, height: 64, borderRadius: 32, background: FIT.primary,
-            boxShadow: '0 4px 20px rgba(5,150,105,0.4)', border: 'none', cursor: 'pointer',
+            boxShadow: FIT.shadowMd, border: 'none', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             zIndex: 100,
           }}

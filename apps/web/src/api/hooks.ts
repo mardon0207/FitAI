@@ -118,20 +118,25 @@ function mapRecipeDetail(recipe: RecipeRow): FoodDetail {
 
 export function useSearchFoods(q: string, lang: string, enabled = true) {
   return useQuery({
-    queryKey: ['uq_products', 'search', q, lang],
+    queryKey: ['uq_products', 'search', q.trim(), lang],
     queryFn: async () => {
-      // Querying the new unique products table directly
-      const { data, error } = await supabase
+      const term = q.trim();
+      let request = supabase
         .from('uq_products')
         .select('*')
-        .ilike('name_uz', `%${q}%`)
         .limit(50);
+
+      request = term
+        ? request.ilike('name_uz', `%${term}%`)
+        : request.order('name_uz', { ascending: true });
+
+      const { data, error } = await request;
 
       if (error) throw error;
       
       return ((data ?? []) as UqProductRow[]).map(mapProductSummary);
     },
-    enabled: enabled && q.length > 0,
+    enabled,
     staleTime: 60_000,
   });
 }
@@ -140,11 +145,14 @@ export function useFood(id: string | undefined) {
   return useQuery({
     queryKey: ['uq_products', id],
     queryFn: async () => {
+      if (!id) throw new Error('Food id is required');
+      const foodId = id;
+
       // First try to find in uq_products
       const { data: food, error: foodError } = await supabase
         .from('uq_products')
         .select('*')
-        .eq('slug', id)
+        .eq('slug', foodId)
         .maybeSingle();
 
       if (foodError) throw foodError;
@@ -157,7 +165,7 @@ export function useFood(id: string | undefined) {
       const { data: recipe, error: recipeError } = await supabase
         .from('recipes')
         .select('*, recipe_ingredients(*, uq_products:foods(*))') // Note: related table might still be named 'foods' in foreign keys, but we can't easily change DB relationships here.
-        .eq('slug', id)
+        .eq('slug', foodId)
         .maybeSingle();
 
       if (recipeError) throw recipeError;

@@ -21,7 +21,7 @@ export const PRIMARY_PALETTES: Record<string, PrimaryPalette> = {
   '#EC4899': { base: '#EC4899', dark: '#DB2777', soft: '#FCE7F3' }, // pink
 };
 
-export const DEFAULT_PRIMARY = '#0EA5E9';
+export const DEFAULT_PRIMARY = '#10B981';
 
 interface PrefsState {
   lang: Lang;

@@ -1,7 +1,7 @@
 // Shared UI primitives — Official Premium Light Theme
 // Clean, professional UI components with subtle shadows and emerald accents.
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { FIT } from './tokens';
 import { Icon } from './Icon';
 export { Icon };
@@ -87,24 +87,22 @@ export function TabBar({ active = 'home', onTab, labels, dark = false }: TabBarP
   return (
     <div 
       style={{
-        height: 84, margin: '0 16px 16px', borderRadius: 28,
-        background: 'rgba(255, 255, 255, 0.75)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        height: 78, margin: 0, borderRadius: '20px 20px 0 0',
+        background: '#FFFFFF',
         display: 'flex', alignItems: 'center',
         position: 'relative', flexShrink: 0,
         zIndex: 1000,
-        border: '1px solid rgba(255, 255, 255, 0.8)',
-        boxShadow: '0 -4px 24px rgba(0,0,0,0.04)',
+        borderTop: `1px solid ${FIT.border}`,
+        boxShadow: '0 -8px 24px rgba(15,23,42,0.06)',
       }}
     >
       {items.map(tab => tab.id === 'add' ? (
         <div key="add" style={{ flex: 1, display: 'flex', justifyContent: 'center', position: 'relative' }}>
           <div style={{
-            position: 'absolute', top: -40, width: 68, height: 68, borderRadius: 34,
-            background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.06)',
+            position: 'absolute', top: -34, width: 64, height: 64, borderRadius: 32,
+            background: '#FFFFFF', border: `1px solid ${FIT.border}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
+            boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
           }}>
             <button
               type="button"
@@ -146,7 +144,7 @@ export function TabBar({ active = 'home', onTab, labels, dark = false }: TabBarP
           )}
           <span style={{ 
             fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-            letterSpacing: 0.5, opacity: active === tab.id ? 1 : 0.7, marginTop: 2
+            letterSpacing: 0, opacity: active === tab.id ? 1 : 0.7, marginTop: 2
           }}>{tab.label}</span>
         </button>
       ))}
@@ -171,11 +169,9 @@ interface TopBarProps {
 export function TopBar({ title, subtitle, back, onBack, right, dark, transparent }: TopBarProps) {
   return (
     <div style={{
-      padding: '8px 20px 12px', display: 'flex', alignItems: 'center', gap: 12,
-      background: transparent ? 'transparent' : 'rgba(248, 250, 252, 0.75)',
-      backdropFilter: transparent ? 'none' : 'blur(20px)',
-      WebkitBackdropFilter: transparent ? 'none' : 'blur(20px)',
-      borderBottom: transparent ? 'none' : '1px solid rgba(255, 255, 255, 0.6)',
+      padding: '10px 20px 12px', display: 'flex', alignItems: 'center', gap: 12,
+      background: transparent ? 'transparent' : '#FFFFFF',
+      borderBottom: transparent ? 'none' : `1px solid ${FIT.border}`,
       flexShrink: 0, minHeight: 64, position: 'relative', zIndex: 10,
     }}>
       {back && (
@@ -184,10 +180,10 @@ export function TopBar({ title, subtitle, back, onBack, right, dark, transparent
           onClick={onBack}
           aria-label="Back"
           style={{
-            width: 40, height: 40, borderRadius: 14,
-            border: '1px solid rgba(0,0,0,0.08)',
+            width: 40, height: 40, borderRadius: 12,
+            border: `1px solid ${FIT.border}`,
             background: '#FFFFFF',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+            boxShadow: FIT.shadowSm,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             cursor: 'pointer',
           }}
@@ -196,7 +192,7 @@ export function TopBar({ title, subtitle, back, onBack, right, dark, transparent
         </button>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
-        {title && <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5, color: FIT.text }}>{title}</div>}
+        {title && <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: 0, color: FIT.text }}>{title}</div>}
         {subtitle && <div style={{ fontSize: 13, color: FIT.textMuted, fontWeight: 500 }}>{subtitle}</div>}
       </div>
       {right}
@@ -256,8 +252,8 @@ export function Button({
       className={variant === 'primary' || variant === 'premium' ? 'premium-gradient' : undefined}
       style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-        borderRadius: 18, fontWeight: 800, fontFamily: FIT.sans,
-        textTransform: 'uppercase', letterSpacing: 0.5,
+        borderRadius: 14, fontWeight: 800, fontFamily: FIT.sans,
+        textTransform: 'uppercase', letterSpacing: 0,
         cursor: isDisabled ? 'not-allowed' : 'pointer', border: 'none',
         transition: 'all .2s',
         width: full ? '100%' : 'auto',
@@ -329,7 +325,7 @@ export function Card({ children, pad = 20, style, dark = false, onClick, variant
       className={effectiveVariant === 'elevated' ? 'card-elevated' : (effectiveVariant === 'flat' ? 'card-flat' : '')}
       {...(onClick ? { 'data-fit-card': true, 'data-fit-tap': true, role: 'button' } : {})}
       style={{
-        borderRadius: 24, padding: pad,
+        borderRadius: FIT.r.lg, padding: pad,
         cursor: onClick ? 'pointer' : 'default',
         position: 'relative',
         transition: 'transform 0.2s cubic-bezier(.2,.7,.3,1)',
@@ -364,7 +360,7 @@ export function Chip({
     <div
       onClick={onClick}
       style={{
-        height: h, padding: '0 16px', borderRadius: 14,
+        height: h, padding: '0 16px', borderRadius: 12,
         display: 'inline-flex', alignItems: 'center', gap: 6,
         background: active ? color : '#F1F5F9',
         color: active ? '#FFFFFF' : '#6B7280',
@@ -491,6 +487,38 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
   neutral: { bg: '#F1F5F9', fg: '#6B7280' },
 };
 
+export function IconBadge({
+  icon,
+  color = FIT.primary,
+  size = 40,
+  radius = 12,
+  bg,
+}: {
+  icon: ComponentProps<typeof Icon>['name'];
+  color?: string;
+  size?: number;
+  radius?: number;
+  bg?: string;
+}) {
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        background: bg ?? `${color}14`,
+        color,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <Icon name={icon} size={Math.round(size * 0.48)} color={color} strokeWidth={2} />
+    </div>
+  );
+}
+
 export function FoodThumb({
   name, size = 48, emoji, tone = 'green', photo,
 }: { name?: string | null; size?: number; emoji?: string | null; tone?: Tone; photo?: string | null | undefined }) {
@@ -504,7 +532,7 @@ export function FoodThumb({
 
   return (
     <div style={{
-      width: size, height: size, borderRadius: 16,
+      width: size, height: size, borderRadius: Math.min(16, Math.max(10, size * 0.28)),
       background: toneColors.bg, color: toneColors.fg,
       display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
       fontSize: emoji ? size * 0.5 : size * 0.34, fontWeight: 800, fontFamily: FIT.sans,
@@ -519,7 +547,7 @@ export function FoodThumb({
           onError={() => setPhotoFailed(true)}
           style={{
             position: 'absolute', inset: 0, width: '100%', height: '100%',
-            objectFit: 'cover', borderRadius: 16,
+            objectFit: 'cover', borderRadius: Math.min(16, Math.max(10, size * 0.28)),
           }}
         />
       )}

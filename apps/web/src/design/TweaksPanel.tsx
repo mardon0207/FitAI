@@ -11,7 +11,6 @@ const COLORS = Object.keys(PRIMARY_PALETTES);
 export function TweaksPanelContent({ onClose }: { onClose: () => void }) {
   const { lang, theme, primaryColor, setLang, setTheme, setPrimaryColor } = usePrefs();
   const role = useProfile(s => s.role);
-  const updateProfile = useProfile(s => s.updateProfile);
 
   const isActuallyAdmin = role === 'admin';
 
@@ -67,25 +66,21 @@ export function TweaksPanelContent({ onClose }: { onClose: () => void }) {
       </div>
 
       <Label>Tizim (System)</Label>
-      <div 
-        onClick={() => {
-          const next = isActuallyAdmin ? 'user' : 'admin';
-          updateProfile({ role: next });
-        }}
+      <div
         style={{
           width: '100%', padding: '16px', borderRadius: 16,
           background: isActuallyAdmin ? `${FIT.primary}10` : '#F1F5F9',
           border: `1px solid ${isActuallyAdmin ? FIT.primary : '#E5E7EB'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          cursor: 'pointer', transition: 'all 0.2s'
+          transition: 'all 0.2s'
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <div style={{ fontSize: 14, fontWeight: 800, color: isActuallyAdmin ? FIT.primary : FIT.text }}>
-            {isActuallyAdmin ? 'Admin Mode Active' : 'Enable Admin Mode'}
+            {isActuallyAdmin ? 'Admin Mode Active' : 'User Mode'}
           </div>
           <div style={{ fontSize: 11, color: FIT.textMuted }}>
-            {isActuallyAdmin ? 'You have full access to product management.' : 'Click to grant yourself admin privileges.'}
+            {isActuallyAdmin ? 'Product management is available.' : 'Product management is unavailable.'}
           </div>
         </div>
         <div style={{ 

@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, TopBar, Button, Card } from '@/design/primitives';
+import { Phone, TopBar, Button, Card, IconBadge } from '@/design/primitives';
 import { Icon } from '@/design/Icon';
 import { FIT } from '@/design/tokens';
-import { usePrefs } from '@/stores/prefs';
+import { useT } from '@/stores/prefs';
 import { useDiary } from '@/stores/diary';
 import { todayYmd } from '@/data/date';
 import { pedometer, type PedometerState } from '@/lib/pedometer';
@@ -14,6 +14,7 @@ type Mode = 'manual' | 'live';
 
 export function StepsInputScreen() {
   const navigate = useNavigate();
+  const t = useT();
   const setSteps = useDiary((s) => s.setSteps);
   const current = useDiary((s) => s.stepsForDate(todayYmd()));
 
@@ -60,25 +61,31 @@ export function StepsInputScreen() {
     <Phone>
       <TopBar
         back onBack={() => { pedometer.stop(); navigate(-1); }}
-        title="Qadamlar"
+        title={t.steps}
         transparent
       />
 
       <div style={{ padding: '0 20px 20px', flex: 1, overflow: 'auto' }}>
-        <div style={{ display: 'flex', background: FIT.surfaceAlt, borderRadius: 10, padding: 3, marginBottom: 16 }}>
+        <div style={{ display: 'flex', background: FIT.surfaceAlt, borderRadius: 12, padding: 4, marginBottom: 16, border: `1px solid ${FIT.border}` }}>
           <button
             type="button"
             onClick={() => setMode('manual')}
             style={tabBtn(mode === 'manual')}
           >
-            ✏️ Qo&apos;lda
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="edit" size={15} />
+              Qo&apos;lda
+            </span>
           </button>
           <button
             type="button"
             onClick={() => mode !== 'live' && handleStartLive()}
             style={tabBtn(mode === 'live')}
           >
-            📱 Telefon orqali
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Icon name="steps" size={15} />
+              Telefon orqali
+            </span>
           </button>
         </div>
 
@@ -101,7 +108,7 @@ export function StepsInputScreen() {
 
         <Card pad={14} style={{ marginTop: 16, background: FIT.primarySoft, border: 'none' }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 18 }}>ℹ️</span>
+            <Icon name="alert" size={18} color={FIT.primaryDark} />
             <div style={{ fontSize: 12, color: FIT.primaryDark, lineHeight: 1.5 }}>
               <b>Qo&apos;lda:</b> telefon sog&apos;liq ilovasidan raqamni ko&apos;chiring.<br/>
               <b>Telefon orqali:</b> akselerometr orqali haqiqiy vaqtda sanaydi. Sahifa ochiq turishi kerak — orqada ishlamaydi (web cheklovi).
@@ -119,10 +126,10 @@ function ManualInput({
   return (
     <>
       <div style={{ textAlign: 'center', margin: '20px 0' }}>
-        <div style={{ fontSize: 48 }}>🚶</div>
+        <IconBadge icon="steps" color={FIT.primary} size={72} radius={20} />
         <div style={{
           fontSize: 44, fontWeight: 800, fontFamily: FIT.mono,
-          color: FIT.primary, letterSpacing: -2, marginTop: 4,
+          color: FIT.primary, letterSpacing: 0, marginTop: 12,
         }}>
           {Number(value || 0).toLocaleString()}
         </div>
@@ -183,7 +190,7 @@ function LivePedometer({
           gap: 4,
           animation: pulse ? 'pulse 1.2s ease-in-out infinite' : 'none',
         }}>
-          <div style={{ fontSize: 80 }}>🚶‍♂️</div>
+          <IconBadge icon="steps" color={FIT.primary} size={88} radius={24} />
           {pulse && (
             <div style={{ display: 'flex', gap: 6 }}>
               {[0, 1, 2].map((i) => (
@@ -200,7 +207,7 @@ function LivePedometer({
         </div>
         <div style={{
           fontSize: 56, fontWeight: 800, fontFamily: FIT.mono,
-          color: FIT.primary, letterSpacing: -2, marginTop: 12,
+          color: FIT.primary, letterSpacing: 0, marginTop: 12,
         }}>
           {displayTotal.toLocaleString()}
         </div>
@@ -220,7 +227,7 @@ function LivePedometer({
       {error && (
         <Card pad={14} style={{ background: FIT.dangerSoft, border: 'none', marginBottom: 16 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 16 }}>⚠️</span>
+            <Icon name="alert" size={16} color={FIT.danger} />
             <div style={{ fontSize: 12, color: FIT.danger }}>{error}</div>
           </div>
         </Card>
@@ -248,7 +255,7 @@ function LivePedometer({
 
 function tabBtn(active: boolean): React.CSSProperties {
   return {
-    flex: 1, padding: '10px 0', borderRadius: 8, border: 'none',
+    flex: 1, padding: '10px 0', borderRadius: 9, border: 'none',
     background: active ? '#fff' : 'transparent',
     boxShadow: active ? FIT.shadowSm : 'none',
     fontSize: 13, fontWeight: 600, cursor: 'pointer',

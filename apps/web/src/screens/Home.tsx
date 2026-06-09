@@ -84,7 +84,7 @@ export function HomeScreen() {
           <div style={{ fontSize: 13, fontWeight: 600, color: FIT.textMuted, marginBottom: 4 }}>
             {dateLabel.replace(',', '').toLowerCase()}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: FIT.text, letterSpacing: -0.5 }}>
+          <div style={{ fontSize: 24, fontWeight: 800, color: FIT.text, letterSpacing: 0 }}>
             {greet}, <span style={{ color: FIT.primary }}>{profileName.split(' ')[0]}</span>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function HomeScreen() {
             whileTap={{ scale: 0.95 }}
             onClick={() => navigate('/profile')}
             style={{
-              width: 48, height: 48, borderRadius: 16,
+              width: 48, height: 48, borderRadius: 14,
               border: `2px solid ${FIT.primary}`,
               overflow: 'hidden', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -260,7 +260,7 @@ function TrackerCard({ icon, label, value, subValue, subBadge, progress, color, 
         }}>
           <Icon name={icon} size={16} />
         </div>
-        <span style={{ fontSize: 11, fontWeight: 800, color: FIT.textMuted, letterSpacing: 0.8 }}>{label}</span>
+        <span style={{ fontSize: 11, fontWeight: 800, color: FIT.textMuted, letterSpacing: 0 }}>{label}</span>
       </div>
       <div style={{ fontSize: 18, fontWeight: 800, color: FIT.text, marginBottom: 6 }}>{value}</div>
       {subValue && (

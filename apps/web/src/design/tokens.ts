@@ -4,17 +4,17 @@
 // Tweaks panel can retint inline styles at runtime.
 
 export const FIT = {
-  primary: 'var(--fit-primary)',
-  primaryDark: 'var(--fit-primary-dark)',
-  primarySoft: 'var(--fit-primary-soft)',
-  accent: 'var(--fit-accent)',
-  accentSoft: 'var(--fit-accent-soft)',
-  danger: 'var(--fit-danger)',
-  dangerSoft: 'var(--fit-danger-soft)',
+  primary: '#10B981',
+  primaryDark: '#059669',
+  primarySoft: '#D1FAE5',
+  accent: '#F59E0B',
+  accentSoft: '#FEF3C7',
+  danger: '#EF4444',
+  dangerSoft: '#FEE2E2',
 
-  protein: 'var(--fit-protein)',
-  carbs: 'var(--fit-carbs)',
-  fat: 'var(--fit-fat)',
+  protein: '#3B82F6',
+  carbs: '#F59E0B',
+  fat: '#E11D48',
 
   // Official Premium Palette
   emerald: '#059669',

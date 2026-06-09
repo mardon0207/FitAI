@@ -210,40 +210,127 @@ function Step3({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const updateProfile = useProfile((s) => s.updateProfile);
 
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 70 }, (_, i) => currentYear - 10 - i);
+  const minYear = currentYear - 90;
+  const maxYear = currentYear - 10;
+  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => maxYear - i);
   const userYear = currentYear - profile.age;
+  const [yearInput, setYearInput] = useState(String(userYear));
+
+  useEffect(() => {
+    setYearInput(String(userYear));
+  }, [userYear]);
+
+  const parsedYear = Number(yearInput);
+  const isCompleteYear = yearInput.length === 4;
+  const isValidYear = isCompleteYear && parsedYear >= minYear && parsedYear <= maxYear;
+  const displayAge = isValidYear ? currentYear - parsedYear : profile.age;
+
+  const applyBirthYear = (year: number) => {
+    setYearInput(String(year));
+    updateProfile({ age: currentYear - year });
+  };
+
+  const handleYearInput = (value: string) => {
+    const clean = value.replace(/\D/g, '').slice(0, 4);
+    setYearInput(clean);
+    const year = Number(clean);
+    if (clean.length === 4 && year >= minYear && year <= maxYear) {
+      updateProfile({ age: currentYear - year });
+    }
+  };
 
   return (
     <>
       <QuizHeader step={3} title="Yosh va jinsingiz" onBack={onBack} />
       <div style={{ flex: 1, padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Card pad={16}>
+        <Card pad={18}>
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            marginBottom: 12,
+            marginBottom: 14,
           }}>
             <div style={{
               fontSize: 11, color: FIT.textMuted, fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: 1,
+              textTransform: 'uppercase', letterSpacing: 0,
             }}>
               Tug&apos;ilgan yil
             </div>
-            <button
-              onClick={() => {
-                const val = window.prompt("Tug'ilgan yilingizni kiriting (masalan, 1990):", String(userYear));
-                if (val && !isNaN(Number(val))) updateProfile({ age: currentYear - Number(val) });
-              }}
-              style={{
-                fontSize: 12, color: FIT.primary, fontWeight: 700,
-                background: 'none', border: 'none', cursor: 'pointer',
-              }}
-            >
-              Yozish ✍️
-            </button>
+            <div style={{
+              height: 30,
+              padding: '0 10px',
+              borderRadius: 10,
+              background: FIT.primarySoft,
+              color: FIT.primaryDark,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12,
+              fontWeight: 800,
+            }}>
+              <Icon name="calendar" size={14} color={FIT.primaryDark} />
+              {displayAge} yosh
+            </div>
           </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            minHeight: 68,
+            padding: '0 16px',
+            borderRadius: 16,
+            background: '#F8FAFC',
+            border: `1px solid ${isCompleteYear && !isValidYear ? FIT.danger : FIT.border}`,
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8)',
+          }}>
+            <input
+              aria-label="Tug'ilgan yil"
+              inputMode="numeric"
+              value={yearInput}
+              onChange={(e) => handleYearInput(e.target.value)}
+              placeholder="1990"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                color: FIT.text,
+                fontSize: 34,
+                fontWeight: 900,
+                fontFamily: FIT.mono,
+                letterSpacing: 0,
+              }}
+            />
+            <div style={{
+              width: 42,
+              height: 42,
+              borderRadius: 12,
+              background: '#FFFFFF',
+              border: `1px solid ${FIT.border}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}>
+              <Icon name="edit" size={18} color={FIT.primary} strokeWidth={2.2} />
+            </div>
+          </div>
+
+          <div style={{
+            marginTop: 10,
+            fontSize: 12,
+            lineHeight: 1.45,
+            color: isCompleteYear && !isValidYear ? FIT.danger : FIT.textMuted,
+            fontWeight: 600,
+          }}>
+            {isCompleteYear && !isValidYear
+              ? `${minYear}-${maxYear} oralig'idagi yilni kiriting.`
+              : '4 xonali yilni yozing yoki pastdan tez tanlang.'}
+          </div>
+
           <div style={{
             display: 'flex', gap: 12, alignItems: 'center',
-            overflowX: 'auto', paddingBottom: 8,
+            overflowX: 'auto', padding: '14px 0 4px',
             scrollbarWidth: 'none', msOverflowStyle: 'none',
           }}>
             {years.map((y) => {
@@ -252,15 +339,20 @@ function Step3({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
                 <button
                   key={y}
                   type="button"
-                  onClick={() => updateProfile({ age: currentYear - y })}
+                  onClick={() => applyBirthYear(y)}
                   style={{
-                    fontSize: isActive ? 32 : 16,
-                    fontWeight: isActive ? 800 : 500, fontFamily: FIT.mono,
-                    color: isActive ? FIT.primary : FIT.textSubtle,
-                    padding: '8px 12px', opacity: isActive ? 1 : 0.5,
-                    background: 'none', border: 'none', cursor: 'pointer',
+                    fontSize: isActive ? 18 : 14,
+                    fontWeight: isActive ? 900 : 700, fontFamily: FIT.mono,
+                    color: isActive ? '#FFFFFF' : FIT.textMuted,
+                    padding: '10px 14px',
+                    opacity: y > maxYear || y < minYear ? 0.4 : 1,
+                    background: isActive ? FIT.primary : '#FFFFFF',
+                    border: `1px solid ${isActive ? FIT.primary : FIT.border}`,
+                    borderRadius: 12,
+                    cursor: 'pointer',
                     transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                    minWidth: 70,
+                    minWidth: 72,
+                    boxShadow: isActive ? FIT.shadowSm : 'none',
                   }}
                 >
                   {y}

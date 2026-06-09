@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, TopBar, TabBar, Card, Button } from '@/design/primitives';
+import { Phone, TopBar, TabBar, Card, IconBadge } from '@/design/primitives';
 import { Icon, type IconName } from '@/design/Icon';
 import { FIT } from '@/design/tokens';
 import { usePrefs, useT } from '@/stores/prefs';
@@ -187,11 +187,12 @@ export function ProfileScreen() {
           <button 
             onClick={() => setShowTweaks(true)}
             style={{
-              width: 44, height: 44, borderRadius: 14,
-              background: '#F1F5F9',
+              width: 44, height: 44, borderRadius: 12,
+              background: '#FFFFFF',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '1px solid #E5E7EB', cursor: 'pointer',
+              border: `1px solid ${FIT.border}`, cursor: 'pointer',
               color: FIT.text,
+              boxShadow: FIT.shadowSm,
             }}
           >
             <Icon name="settings" size={22} />
@@ -201,15 +202,15 @@ export function ProfileScreen() {
 
       <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '0 20px 120px', position: 'relative' }}>
         <div data-fit-stagger>
-          <Card  pad={20} style={{ margin: '16px 0 24px', background: 'rgba(255,255,255,0.02)' }}>
+          <Card pad={20} style={{ margin: '16px 0 20px' }}>
             <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
               <div style={{ position: 'relative' }}>
                 <div style={{
-                  width: 84, height: 84, borderRadius: 28,
-                  background: profile.photoUrl ? '#F1F5F9' : FIT.cyan,
+                  width: 84, height: 84, borderRadius: 20,
+                  background: profile.photoUrl ? '#F1F5F9' : FIT.primary,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: profile.photoUrl ? 'inherit' : '#000', fontSize: 28, fontWeight: 900,
-                  boxShadow: `0 10px 30px ${FIT.cyan}33`,
+                  color: profile.photoUrl ? 'inherit' : '#FFFFFF', fontSize: 28, fontWeight: 900,
+                  boxShadow: FIT.shadowSm,
                   overflow: 'hidden'
                 }}>
                   {profile.photoUrl ? (
@@ -226,7 +227,7 @@ export function ProfileScreen() {
                   position: 'absolute', bottom: -4, right: -4,
                   width: 32, height: 32, borderRadius: 10, background: '#fff',
                   border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+                  cursor: 'pointer', boxShadow: FIT.shadowSm
                 }}>
                   <Icon name="edit" size={16} color="#000" />
                 </button>
@@ -240,11 +241,11 @@ export function ProfileScreen() {
                 </div>
                 <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 16 }}>🔥</span>
+                    <IconBadge icon="fire" color={FIT.orange} size={28} radius={8} />
                     <span style={{ fontSize: 13, fontWeight: 800, color: FIT.text }}>{streak} {t.days}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 16 }}>🍽️</span>
+                    <IconBadge icon="diary" color={FIT.primary} size={28} radius={8} />
                     <span style={{ fontSize: 13, fontWeight: 800, color: FIT.text }}>{totalMeals.toLocaleString()} {t.meals}</span>
                   </div>
                 </div>
@@ -252,14 +253,12 @@ export function ProfileScreen() {
             </div>
           </Card>
 
-          <Card  pad={20} style={{ 
-            background: 'rgba(255,255,255,0.02)', 
-            border: '1px solid #E5E7EB',
+          <Card pad={20} style={{ 
             marginBottom: 24,
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <div style={{ fontSize: 12, color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1 }}>{t.goalWeight}</div>
-              <Icon name="trophy" size={18} color={FIT.cyan} />
+              <div style={{ fontSize: 12, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0 }}>{t.goalWeight}</div>
+              <Icon name="trophy" size={18} color={FIT.primary} />
             </div>
             <div style={{ fontSize: 20, fontWeight: 900, color: FIT.text }}>
               {profile.goal === 'lose' ? t.goal_lose : profile.goal === 'gain' ? t.goal_gain : t.goal_maintain}
@@ -269,25 +268,25 @@ export function ProfileScreen() {
               <div style={{ fontSize: 14, color: '#94A3B8', fontWeight: 700 }}>
                 {profile.weight}kg → {profile.goal === 'lose' ? profile.weight - 5 : profile.goal === 'gain' ? profile.weight + 5 : profile.weight}kg
               </div>
-              <div style={{ fontSize: 14, color: FIT.cyan, fontWeight: 900 }}>
+              <div style={{ fontSize: 14, color: FIT.primary, fontWeight: 900 }}>
                 {profile.targetKcal.toLocaleString()} {t.kcal}/kun
               </div>
             </div>
 
             <div style={{ height: 8, background: '#F1F5F9', borderRadius: 4, marginTop: 14, overflow: 'hidden' }}>
-              <div style={{ width: '45%', height: '100%', background: `linear-gradient(90deg, ${FIT.cyan}, ${FIT.lime})`, borderRadius: 4 }} />
+              <div style={{ width: '45%', height: '100%', background: `linear-gradient(90deg, ${FIT.primary}, ${FIT.accent})`, borderRadius: 4 }} />
             </div>
           </Card>
 
           {sections.map((s) => (
             <div key={s.title} style={{ marginBottom: 28 }}>
-              <div style={{ fontSize: 12, color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 12, paddingLeft: 4 }}>
+              <div style={{ fontSize: 12, color: FIT.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0, marginBottom: 12, paddingLeft: 4 }}>
                 {s.title}
               </div>
               <div style={{ 
-                background: '#F1F5F9', borderRadius: 24, overflow: 'hidden',
-                border: '1px solid #E5E7EB',
-                backdropFilter: 'blur(10px)',
+                background: '#FFFFFF', borderRadius: 16, overflow: 'hidden',
+                border: `1px solid ${FIT.border}`,
+                boxShadow: FIT.shadowSm,
               }}>
                 {s.items.map((it, i) => (
                   <div
@@ -297,16 +296,16 @@ export function ProfileScreen() {
                       display: 'flex', alignItems: 'center', gap: 16,
                       padding: '18px 20px', width: '100%', background: 'transparent',
                       border: 'none', cursor: it.onClick ? 'pointer' : 'default', textAlign: 'left',
-                      borderBottom: i < s.items.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none',
+                      borderBottom: i < s.items.length - 1 ? `1px solid ${FIT.borderSoft}` : 'none',
                       transition: 'background 0.2s'
                     }}
                   >
                     <div style={{
                       width: 40, height: 40, borderRadius: 12,
-                      background: '#F1F5F9',
+                      background: '#F8FAFC',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
-                      <Icon name={it.icon} size={20} color={it.highlight ? FIT.cyan : '#94A3B8'} />
+                      <Icon name={it.icon} size={20} color={it.highlight ? FIT.primary : '#94A3B8'} />
                     </div>
                     <span style={{ fontSize: 15, fontWeight: 700, flex: 1, color: FIT.text }}>
                       {it.name}
@@ -317,7 +316,7 @@ export function ProfileScreen() {
                           onClick={(e) => { e.stopPropagation(); it.onClick?.(); }}
                           style={{ 
                             width: 48, height: 26, borderRadius: 13, 
-                            background: it.active ? FIT.cyan : 'rgba(255,255,255,0.1)', 
+                            background: it.active ? FIT.primary : '#CBD5E1', 
                             position: 'relative', cursor: 'pointer',
                             transition: 'all 0.3s'
                           }}
@@ -333,7 +332,7 @@ export function ProfileScreen() {
                       ) : (
                         <span style={{
                           fontSize: 14,
-                          color: it.highlight ? FIT.cyan : '#64748B',
+                          color: it.highlight ? FIT.primary : '#64748B',
                           fontWeight: 700,
                         }}>
                           {it.value}

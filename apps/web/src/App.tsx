@@ -1,7 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
-import { PRIMARY_PALETTES, usePrefs, useT } from '@/stores/prefs';
+import { DEFAULT_PRIMARY, PRIMARY_PALETTES, usePrefs, useT } from '@/stores/prefs';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useProfile } from '@/stores/profile';
 import { useDiary } from '@/stores/diary';
@@ -73,7 +73,7 @@ export function App() {
   // Apply primary-colour palette to CSS variables AND mutate the shared FIT
   // token object so inline-styled components pick up the new hex on re-render.
   useEffect(() => {
-    const palette = PRIMARY_PALETTES[primaryColor] ?? PRIMARY_PALETTES['#0EA5E9']!;
+    const palette = PRIMARY_PALETTES[primaryColor] ?? PRIMARY_PALETTES[DEFAULT_PRIMARY]!;
     const root = document.documentElement.style;
     root.setProperty('--fit-primary', palette.base);
     root.setProperty('--fit-primary-dark', palette.dark);
